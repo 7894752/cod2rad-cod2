@@ -49,7 +49,7 @@ Details: [docs/KNOWN_DIFFERENCES.md](docs/KNOWN_DIFFERENCES.md). The C runtime a
   junction) and removes only what it created.
 - Every input is SHA-256 pinned; other compiler builds and SDK libraries do not give the same images.
 
-## Building
+## Build
 
 With your installed, verified Visual C++ 7.1 and import libraries:
 
@@ -81,7 +81,7 @@ including headers, data, imports, unwind data and padding. The per-function chec
 only the source in `src/` and the manifests in `build/sources/`. Where several spellings give identical bytes, the choice among them is
 not evidence about the original source.
 
-## Layout
+## Repository layout
 
 ```
 src/        the reconstruction (cod2rad/, cod2map/ shared map-compiler code, common/, libs/, src/ engine code: universal, xanim,
