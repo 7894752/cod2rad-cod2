@@ -1,4 +1,3 @@
-#line 1 "\\projects\\cod2src\\src\\xanim\\dobj.cpp"
 /*
 ===========================================================================
 Call of Duty 2 (2005) - skeletal objects (xanim/dobj), as linked into cod2rad (2006).
@@ -659,15 +658,16 @@ void DObjCalcSkel( const DObj_s *obj, int partBits[DOBJ_MAX_PART_BITS] )
 					pos += 2;
 					if ( ignorePartBits[boneIndexHigh] & boneIndexLow )
 					{
-						if ( !(skel->skelPartBits[boneIndexHigh] & boneIndexLow) )
-							continue;
+						if ( skel->skelPartBits[boneIndexHigh] & boneIndexLow )
+						{
 
 #line 755
-						assert( skel->animPartBits[boneIndexHigh] & boneIndexLow );
+							assert( skel->animPartBits[boneIndexHigh] & boneIndexLow );
 #line 756
-						assertVec4NotNaN( childMat->quat );
+							assertVec4NotNaN( childMat->quat );
 #line 757
-						assertVec3NotNaN( childMat->trans );
+							assertVec3NotNaN( childMat->trans );
+						}
 						continue;
 					}
 
@@ -693,15 +693,16 @@ void DObjCalcSkel( const DObj_s *obj, int partBits[DOBJ_MAX_PART_BITS] )
 				{
 #line 778
 					assert( ignorePartBits[boneIndexHigh] & boneIndexLow );
-					if ( !(skel->skelPartBits[boneIndexHigh] & boneIndexLow) )
-						continue;
+					if ( skel->skelPartBits[boneIndexHigh] & boneIndexLow )
+					{
 
 #line 782
-					assert( skel->animPartBits[boneIndexHigh] & boneIndexLow );
+						assert( skel->animPartBits[boneIndexHigh] & boneIndexLow );
 #line 783
-					assertVec4NotNaN( childMat->quat );
+						assertVec4NotNaN( childMat->quat );
 #line 784
-					assertVec3NotNaN( childMat->trans );
+						assertVec3NotNaN( childMat->trans );
+					}
 				}
 			}
 		}
@@ -752,15 +753,16 @@ void DObjCalcSkel( const DObj_s *obj, int partBits[DOBJ_MAX_PART_BITS] )
 				{
 #line 825
 					assert( ignorePartBits[boneIndexHigh] & boneIndexLow );
-					if ( !(skel->skelPartBits[boneIndexHigh] & boneIndexLow) )
-						continue;
+					if ( skel->skelPartBits[boneIndexHigh] & boneIndexLow )
+					{
 
 #line 829
-					assert( skel->animPartBits[boneIndexHigh] & boneIndexLow );
+						assert( skel->animPartBits[boneIndexHigh] & boneIndexLow );
 #line 830
-					assertVec4NotNaN( childMat->quat );
+						assertVec4NotNaN( childMat->quat );
 #line 831
-					assertVec3NotNaN( childMat->trans );
+						assertVec3NotNaN( childMat->trans );
+					}
 				}
 			}
 		}
@@ -786,9 +788,9 @@ void DObjCalcSkel( const DObj_s *obj, int partBits[DOBJ_MAX_PART_BITS] )
 				assert( skel->animPartBits[(boneIndex - (*parentList)) >> 5] & (1 << ((boneIndex - (*parentList)) & 31)) );
 
 				if ( !(calcPartBits[boneIndexHigh] & boneIndexLow) )
-					LocalQuatMultiplyEquals( childMat->quat, childMat[-*parentList].quat );
+					LocalQuatMultiplyEquals( childMat->quat, ( childMat - *parentList )->quat );
 				else
-					LocalQuatMultiplyReverseEquals( childMat[-*parentList].quat, childMat->quat );
+					LocalQuatMultiplyReverseEquals( ( childMat - *parentList )->quat, childMat->quat );
 
 #line 863
 				assertVec4NotNaN( childMat->quat );
@@ -797,7 +799,7 @@ void DObjCalcSkel( const DObj_s *obj, int partBits[DOBJ_MAX_PART_BITS] )
 
 				NormalizeQuatTrans( childMat );
 				Vec3Add( childMat->trans, trans, childMat->trans );
-				LocalMatrixTransformVectorQuatTransEquals( childMat->trans, &childMat[-*parentList] );
+				LocalMatrixTransformVectorQuatTransEquals( childMat->trans, childMat - *parentList );
 
 #line 870
 				assertVec3NotNaN( childMat->trans );
@@ -807,15 +809,16 @@ void DObjCalcSkel( const DObj_s *obj, int partBits[DOBJ_MAX_PART_BITS] )
 				pos += 2;
 				if ( ignorePartBits[boneIndexHigh] & boneIndexLow )
 				{
-					if ( !(skel->skelPartBits[boneIndexHigh] & boneIndexLow) )
-						continue;
+					if ( skel->skelPartBits[boneIndexHigh] & boneIndexLow )
+					{
 
 #line 883
-					assert( skel->animPartBits[boneIndexHigh] & boneIndexLow );
+						assert( skel->animPartBits[boneIndexHigh] & boneIndexLow );
 #line 884
-					assertVec4NotNaN( childMat->quat );
+						assertVec4NotNaN( childMat->quat );
 #line 885
-					assertVec3NotNaN( childMat->trans );
+						assertVec3NotNaN( childMat->trans );
+					}
 					continue;
 				}
 
@@ -841,15 +844,16 @@ void DObjCalcSkel( const DObj_s *obj, int partBits[DOBJ_MAX_PART_BITS] )
 			{
 #line 906
 				assert( ignorePartBits[boneIndexHigh] & boneIndexLow );
-				if ( !(skel->skelPartBits[boneIndexHigh] & boneIndexLow) )
-					continue;
+				if ( skel->skelPartBits[boneIndexHigh] & boneIndexLow )
+				{
 
 #line 910
-				assert( skel->animPartBits[boneIndexHigh] & boneIndexLow );
+					assert( skel->animPartBits[boneIndexHigh] & boneIndexLow );
 #line 911
-				assertVec4NotNaN( childMat->quat );
+					assertVec4NotNaN( childMat->quat );
 #line 912
-				assertVec3NotNaN( childMat->trans );
+					assertVec3NotNaN( childMat->trans );
+				}
 			}
 		}
 	}
@@ -879,9 +883,9 @@ DObjSetTree
 */
 void DObjSetTree( DObj_s *obj, XAnimTree_s *tree )
 {
-	int size;
-	unsigned char generation;
-	unsigned short *animToModel;
+	int size, offset;
+	unsigned char *pAge;
+	unsigned char age;
 
 	obj->tree = tree;
 	if ( !tree )
@@ -891,15 +895,16 @@ void DObjSetTree( DObj_s *obj, XAnimTree_s *tree )
 	}
 	assert( tree->anims );
 	size = tree->anims->size;
-	animToModel = &tree->infoArray[size];
-	obj->animToModel = animToModel;
-	generation = *(unsigned char *)&animToModel[size] + 1;
-	if ( !generation )
+	offset = (char *)&tree->infoArray[size] - (char *)tree;
+	obj->animToModel = (unsigned short *)((char *)tree + offset);
+	pAge = (unsigned char *)&obj->animToModel[size];
+	age = *pAge + 1;
+	if ( !age )
 	{
-		generation = 1;
-		memset( (unsigned char *)&animToModel[size] + 1, 0, size );
+		age = 1;
+		memset( pAge + 1, 0, size );
 	}
-	*(unsigned char *)&animToModel[size] = generation;
+	*pAge = age;
 }
 
 #line 963
@@ -973,8 +978,8 @@ void DObjCreate( DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *t
 	{
 		model = modelInfo->model;
 		obj->models[newNumModels] = model;
-		obj->matOffset[newNumModels] = boneIndex;
 		obj->modelParents[newNumModels] = UNDEFINED_PART;
+		obj->matOffset[newNumModels] = boneIndex;
 		if ( modelInfo->ignoreCollision )
 			obj->ignoreCollision |= 1 << i;
 		if ( i )
@@ -1278,11 +1283,10 @@ void DObjGetSkelMatrices( const DObj_s *obj, const int *partBits, DObjSkelMat *m
 
 	mat = DObjGetRotTransArray( obj );
 	assert( mat );
-	for ( boneIndex = 0; boneIndex < boneCount; boneIndex++ )
+	for ( boneIndex = 0; boneIndex < boneCount; boneIndex++, mat++ )
 	{
 		if ( partBits[boneIndex >> 5] & ( 1 << ( boneIndex & 31 ) ) )
 			LocalConvertQuatToSkelMat( mat, &mats[boneIndex] );
-		mat++;
 	}
 }
 
@@ -1456,6 +1460,7 @@ int DObjGetSurfaces( const DObj_s *obj, DSurface_s *surfaces, int partBits[DOBJ_
 	int bitIndex;
 	int shift;
 	int invShift;
+	int initialTargBoneIndexHigh;
 	XSurface_s **surfs;
 	int *surfPartBits;
 	int *debugPartBits;
@@ -1494,13 +1499,13 @@ int DObjGetSurfaces( const DObj_s *obj, DSurface_s *surfaces, int partBits[DOBJ_
 		}
 		boneIndex = obj->matOffset[modelIndex];
 		surfPartBits = modelSurfs->partBits;
-		bitIndex = boneIndex >> 5;
+		initialTargBoneIndexHigh = boneIndex >> 5;
 		shift = boneIndex & 31;
 		if ( shift )
 		{
 			invShift = 32 - shift;
-			partBits[bitIndex] |= surfPartBits[0] << shift;
-			bitIndex++;
+			partBits[initialTargBoneIndexHigh] |= surfPartBits[0] << shift;
+			bitIndex = initialTargBoneIndexHigh + 1;
 			for ( i = 0; i < numBoneBits; i++ )
 				partBits[bitIndex++] |= ( (unsigned)surfPartBits[i] >> invShift ) | ( surfPartBits[i + 1] << shift );
 			partBits[bitIndex] |= (unsigned)surfPartBits[i] >> invShift;
@@ -1508,7 +1513,7 @@ int DObjGetSurfaces( const DObj_s *obj, DSurface_s *surfaces, int partBits[DOBJ_
 		else
 		{
 			for ( i = 0; i <= numBoneBits; i++ )
-				partBits[bitIndex + i] |= surfPartBits[i];
+				partBits[initialTargBoneIndexHigh + i] |= surfPartBits[i];
 		}
 	}
 	return surfCount;
@@ -2009,7 +2014,8 @@ void DObjCalcAnim( const DObj_s *obj, int *partBits )
 			boneIndex++;
 		}
 		quats = parts->quats;
-		for ( boneCount = parts->numBones - parts->numRootBones; boneCount; boneCount-- )
+		boneCount = parts->numBones - parts->numRootBones;
+		while ( boneCount )
 		{
 			if ( !( setPartBits[boneIndex >> 5] & ( 1 << ( boneIndex & 31 ) ) ) )
 			{
@@ -2019,6 +2025,7 @@ void DObjCalcAnim( const DObj_s *obj, int *partBits )
 				mat->quat[3] = quats[3] * ( 1.0f / 32767 );
 				Vec3Set( mat->trans, 0.0f, 0.0f, 0.0f );
 			}
+			boneCount--;
 			mat++;
 			boneIndex++;
 			quats += 4;

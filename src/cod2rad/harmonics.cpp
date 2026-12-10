@@ -1,6 +1,6 @@
 /*
 Dead-code reconstruction (not original source)
-
+<crtdbg.h> keeps array new (CRT new2.obj) without a project copy of "bad allocation".
 The complete five-function algorithm below is reconstructed from the original
 CoD4 x86/x64 tool bodies. Its membership in the original CoD2 unit is unproved.
 Function/local names, const vec3_t spelling, flat allocation shapes and linkage
@@ -16,7 +16,7 @@ behavior. Evidence and all remaining guesses are recorded in the private packet.
 #include "cmdline.h"
 #include "../common/q_shared.h"
 #include "../src/universal/assertive.h"
-#include <new>
+#include <crtdbg.h>
 
 /*
 ===========================================================================

@@ -1,4 +1,4 @@
-#line 1 "\\projects\\cod2src\\src\\universal\\com_memory.cpp"
+#line 1
 #include <windows.h>
 #include <stddef.h>
 #include "../../common/q_shared.h"
@@ -29,8 +29,7 @@ struct hunkHeader_t
 {
 	unsigned int magic;
 	int size;
-	const char *name;
-	int dummy;
+	int dummy[2];
 };
 
 bool Sys_IsMainThread( void );
@@ -959,7 +958,7 @@ Hunk_InitDebugMemory
 */
 void Hunk_InitDebugMemory( void )
 {
-#line 2710 "\\projects\\cod2src\\src\\universal\\com_memory.cpp"
+#line 2710
     assert( Sys_IsMainThread() );
     assert( !g_debugUser );
     g_debugUser = Hunk_UserCreate( 0x1000000, "Hunk_InitDebugMemory", false, false, 0 );
@@ -1025,7 +1024,7 @@ Hunk_UserCreate
 HunkUser *Hunk_UserCreate( int maxSize, const char *name, bool fixed, bool tempMem, int type )
 {
     HunkUser *user;
-#line 2801 "\\projects\\cod2src\\src\\universal\\com_memory.cpp"
+#line 2801
     assertWithInt( !(maxSize % (4*1024)), maxSize );
     user = (HunkUser *)Z_VirtualReserveInternal( maxSize );
     Z_VirtualCommitInternal( user, offsetof( HunkUser, buf ) );

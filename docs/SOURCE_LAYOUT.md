@@ -23,3 +23,8 @@ code-free objects, so they are kept in the recorded order.
 
 Shared files are compiled with drive-less paths (`\projects\cod2src\src\universal\com_math.cpp`), project files as `.\compile.cpp`,
 exactly as the original did; this is why the build stages the tree at `e:\projects\cod2src`.
+
+The 64-bit build uses the same files and units. `build/sources/cod2rad64.json` lists them with the paths the 64-bit original
+was compiled as, relative to the `cod2rad` project folder (`..\src\universal\com_math.cpp`, `.\compile.cpp`), its compiler
+flags, its link order and the SHA-256 of all 126 source files and of `build/x64_revision.patch`, which `build64.py` applies to its
+staged copy (the 64-bit program was built from a slightly different revision, see [Reconstruction notes](RECONSTRUCTION_NOTES.md)).

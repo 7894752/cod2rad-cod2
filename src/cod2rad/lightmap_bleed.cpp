@@ -330,7 +330,7 @@ static const LightmapBleedCallbacks lmapBleedCallbacksPrimary =
 Lmap_BleedLightmap
 =============
 */
-static int Lmap_BleedLightmap( LightingSample *pingPongSamples[2], const LightmapBleedCallbacks *callbacks,
+static int Lmap_BleedLightmap( const LightmapBleedCallbacks *callbacks, LightingSample *pingPongSamples[2],
 							   const byte *bleeding, int lmapWidth, int lmapHeight, int src )
 {
 	static const float lmapNeighborWeights[3][3] = { { 1.0f / 64, 6.0f / 64, 1.0f / 64 }, { 6.0f / 64, 36.0f / 64, 6.0f / 64 }, { 1.0f / 64, 6.0f / 64, 1.0f / 64 } };
@@ -394,14 +394,15 @@ static void Lmap_FixUnusedSubsamples( LightingSample *samples )
 	int t;
 	int s;
 	float visibility;
+	LightingSample *sample;
 
 	for ( t = 0; t < LMAP_HEIGHT_SECONDARY; t++ )
 	{
 		for ( s = 0; s < LMAP_WIDTH_SECONDARY; s++ )
 		{
-			if ( Lmap_GetAveragePrimaryVisibility( samples, &visibility ) )
-				Lmap_SetUnusedPrimaryVisibility( samples, visibility );
-			samples++;
+			sample = &samples[t * LMAP_WIDTH_SECONDARY + s];
+			if ( Lmap_GetAveragePrimaryVisibility( sample, &visibility ) )
+				Lmap_SetUnusedPrimaryVisibility( sample, visibility );
 		}
 	}
 }
@@ -437,12 +438,12 @@ static void Lmap_FixBleedingForLightmap( LightingSample *samples, int lightmap, 
 	memset( sampleBuffer, 0, LMAP_SAMPLE_COUNT * sizeof( LightingSample ) );
 	for ( sampleIndex = 0; sampleIndex < LMAP_SAMPLE_COUNT; sampleIndex++ )
 		sampleBuffer[sampleIndex].vars = &varsBuffer[sampleIndex];
-	pingPongSamples[0] = sampleBuffer;
 	pingPongSamples[1] = samples;
+	pingPongSamples[0] = sampleBuffer;
 	bleeding = &lmapBleedSecondary[lightmap * LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY];
-	srcIndirect = Lmap_BleedLightmap( pingPongSamples, &lmapBleedCallbacksSecondary, bleeding, LMAP_WIDTH_SECONDARY, LMAP_HEIGHT_SECONDARY, 1 );
+	srcIndirect = Lmap_BleedLightmap( &lmapBleedCallbacksSecondary, pingPongSamples, bleeding, LMAP_WIDTH_SECONDARY, LMAP_HEIGHT_SECONDARY, 1 );
 	bleeding = &lmapBleedPrimary[lightmap * LMAP_WIDTH_PRIMARY * LMAP_HEIGHT_PRIMARY];
-	srcSunVis = Lmap_BleedLightmap( pingPongSamples, &lmapBleedCallbacksPrimary, bleeding, LMAP_WIDTH_PRIMARY, LMAP_HEIGHT_PRIMARY, 1 );
+	srcSunVis = Lmap_BleedLightmap( &lmapBleedCallbacksPrimary, pingPongSamples, bleeding, LMAP_WIDTH_PRIMARY, LMAP_HEIGHT_PRIMARY, 1 );
 #line 468
 	sanityCheck( srcIndirect == srcSunVis );
 	src = srcIndirect;

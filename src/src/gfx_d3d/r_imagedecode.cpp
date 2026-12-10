@@ -313,9 +313,9 @@ static void Image_DecompressDxt1_Internal( DdsBlock_Dxt1_t *block, GfxRawImage *
 		colors[1].g = RoundToInt( green[1] * 255.0f );
 		colors[1].b = RoundToInt( blue[1] * 255.0f );
 		colors[1].a = 255;
-		colors[2].r = RoundToInt( ( red[1] + red[0] ) * 127.5f );
-		colors[2].g = RoundToInt( ( green[1] + green[0] ) * 127.5f );
-		colors[2].b = RoundToInt( ( blue[1] + blue[0] ) * 127.5f );
+		colors[2].r = RoundToInt( red[1] * 127.5f + red[0] * 127.5f );
+		colors[2].g = RoundToInt( green[1] * 127.5f + green[0] * 127.5f );
+		colors[2].b = RoundToInt( blue[1] * 127.5f + blue[0] * 127.5f );
 		colors[2].a = 255;
 		colors[3].r = 0;
 		colors[3].g = 0;

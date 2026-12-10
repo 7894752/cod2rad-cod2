@@ -88,7 +88,7 @@ void XSurfaceGetTris( const XSurface_s *surface, unsigned short *dstIndices, uns
 	}
 	else
 	{
-		memcpy( dstIndices, surface->triIndices, surface->triCount * 3 * sizeof( dstIndices[0] ) );
+		memcpy( dstIndices, surface->triIndices, sizeof( dstIndices[0] ) * 3 * surface->triCount );
 	}
 }
 
@@ -150,7 +150,8 @@ void XSurfaceGetVerts( const XSurface_s *surf, DObjSkelMat *boneMatrix, float *p
 	{
 #line 181
 		assert( v );
-		for ( render_count = surf->vertCount; render_count; render_count-- )
+		render_count = surf->vertCount;
+		while ( render_count )
 		{
 			if ( pNormal )
 			{
@@ -177,6 +178,7 @@ void XSurfaceGetVerts( const XSurface_s *surf, DObjSkelMat *boneMatrix, float *p
 			{
 				v++;
 			}
+			render_count--;
 			pVert += 3;
 		}
 	}

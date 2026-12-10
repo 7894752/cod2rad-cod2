@@ -202,6 +202,7 @@ int Com_RealTime(qtime_t *qtime) {
 _copyDWord
 =============
 */
+#ifndef _WIN64
 void _copyDWord (unsigned int* dest, const unsigned int constant, const unsigned int count) {
 	__asm
 	{
@@ -323,6 +324,7 @@ skipB:
 skipA:
 	}
 }
+#endif
 
 /*
 =============
@@ -365,6 +367,17 @@ int Com_Memcmp( const void *src0, const void *src1, const unsigned int count ) {
 Com_Prefetch
 =============
 */
+#ifdef _WIN64
+void Com_Memcpy( void *dest, const void *src, const int count )
+{
+	memcpy( dest, src, count );
+}
+
+void Com_Memset( void *dest, int val, int count )
+{
+	memset( dest, val, count );
+}
+#else
 void Com_Prefetch (const void *s, const unsigned int bytes, e_prefetch type)
 {
 	// write buffer prefetching is performed only if
@@ -407,6 +420,7 @@ skipClamp:
 Com_Memcpy
 =============
 */
+#line 384
 void Com_Memcpy( void *dest, const void *src, const int count )
 {
 	assert( src || !count );
@@ -509,3 +523,4 @@ outta:
 		pop		edi
 	}
 }
+#endif

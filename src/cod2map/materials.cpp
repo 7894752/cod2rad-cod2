@@ -17,8 +17,13 @@ extern "C" {
 #define MATERIAL_TOOLFLAG_OCCLUDER	1
 
 typedef struct MaterialInfoObj_s {
+#ifdef _WIN64
+	unsigned int	nameOffset;
+	unsigned int	refImageNameOffset;
+#else
 	const char		*name;
 	const char		*refImageName;
+#endif
 	unsigned short	hashIndex;
 	unsigned short	sortedIndex;
 	unsigned char	gameFlags;
@@ -117,7 +122,11 @@ static unsigned char *AlphaMaskForMaterial( const MaterialInfoObj *info, int *wi
 		return NULL;
 	}
 
+#ifdef _WIN64
+	Image_GetRawPixels( (const char *)info + info->refImageNameOffset, &image );
+#else
 	Image_GetRawPixels( info->refImageName, &image );
+#endif
 	if ( !image.pixels ) {
 		return NULL;
 	}
@@ -178,8 +187,10 @@ shaderInfo_t *ShaderInfoForShader( const char *shader ) {
 	if ( !targetPlatform->littleEndian ) {
 		SwapMaterialFile( info );
 	}
+#ifndef _WIN64
 	info->name += (int)info;
 	info->refImageName += (int)info;
+#endif
 
 	strcpy( si->shader, shader );
 	si->surfaceFlags = info->surfaceFlags;

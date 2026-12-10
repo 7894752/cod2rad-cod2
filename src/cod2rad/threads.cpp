@@ -7,15 +7,20 @@ cod2rad (Call of Duty 2 tools, 2006) - worker threads.
 #include "threads.h"
 
 #define THREAD_LOCK_COUNT	211
-#define MAX_QUANTUM_THREADS			2
+
+// The dispatch record's name is reconstructed from its function/index role.
+struct Quantum
+{
+	QuantumFunction function;
+	int index;
+};
 
 struct QuantumThreadGlobals
 {
 	int threadCount;
 	CRITICAL_SECTION quantumLock;
 	CRITICAL_SECTION locks[THREAD_LOCK_COUNT];
-	QuantumFunction function;
-	int nextQuantum;
+	Quantum nextQuantum;
 	int quantumCount;
 };
 
@@ -28,16 +33,16 @@ char threadData[1712]; /* Name is a recorded guess. */
 GetNextQuantum
 =============
 */
-static bool GetNextQuantum( QuantumFunction *function, int *quantum )
+static bool GetNextQuantum( Quantum *quantum )
 {
 	EnterCriticalSection( &threadGlob.quantumLock );
-	if ( threadGlob.nextQuantum == threadGlob.quantumCount )
+	if ( threadGlob.nextQuantum.index == threadGlob.quantumCount )
 	{
 		LeaveCriticalSection( &threadGlob.quantumLock );
 		return false;
 	}
-	*function = threadGlob.function;
-	*quantum = threadGlob.nextQuantum++;
+	*quantum = threadGlob.nextQuantum;
+	threadGlob.nextQuantum.index++;
 	UpdateProgress( 1 );
 	LeaveCriticalSection( &threadGlob.quantumLock );
 	return true;
@@ -50,11 +55,10 @@ ForEachQuantumWorkerThread
 */
 static DWORD WINAPI ForEachQuantumWorkerThread( void *parameter )
 {
-	QuantumFunction function;
-	int quantum;
+	Quantum quantum;
 
-	while ( GetNextQuantum( &function, &quantum ) )
-		function( quantum, (int)parameter );
+	while ( GetNextQuantum( &quantum ) )
+		quantum.function( quantum.index, (int)parameter );
 
 	return 0;
 }
@@ -73,8 +77,8 @@ void ForEachQuantumMultiThreaded( QuantumFunction function, int threadCount )
 	InitializeCriticalSection( &threadGlob.quantumLock );
 	for ( index = 0; index < sizeof( threadGlob.locks ) / sizeof( threadGlob.locks[0] ); index++ )
 		InitializeCriticalSection( &threadGlob.locks[index] );
-	threadGlob.nextQuantum = 0;
-	threadGlob.function = function;
+	threadGlob.nextQuantum.index = 0;
+	threadGlob.nextQuantum.function = function;
 	for ( index = 0; index < threadCount; index++ )
 		handles[index] = CreateThread( 0, 0, ForEachQuantumWorkerThread, (void *)index, 0, &threadIds[index] );
 	WaitForMultipleObjects( threadCount, handles, TRUE, INFINITE );
@@ -114,10 +118,15 @@ void ForEachQuantum( int count, QuantumFunction function, int threadCount )
 AcquireThreadLock
 =============
 */
-void AcquireThreadLock( unsigned int key )
+void AcquireThreadLock( const void *key )
 {
+	int index;
+
 	if ( threadGlob.threadCount != 1 )
-		EnterCriticalSection( &threadGlob.locks[key % THREAD_LOCK_COUNT] );
+	{
+		index = (unsigned int)key % THREAD_LOCK_COUNT;
+		EnterCriticalSection( &threadGlob.locks[index] );
+	}
 }
 
 /*
@@ -125,8 +134,13 @@ void AcquireThreadLock( unsigned int key )
 ReleaseThreadLock
 =============
 */
-void ReleaseThreadLock( unsigned int key )
+void ReleaseThreadLock( const void *key )
 {
+	int index;
+
 	if ( threadGlob.threadCount != 1 )
-		LeaveCriticalSection( &threadGlob.locks[key % THREAD_LOCK_COUNT] );
+	{
+		index = (unsigned int)key % THREAD_LOCK_COUNT;
+		LeaveCriticalSection( &threadGlob.locks[index] );
+	}
 }

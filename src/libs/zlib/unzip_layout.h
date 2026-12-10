@@ -78,7 +78,9 @@ typedef struct file_in_zip_read_info_s {
 	unsigned long byte_before_the_zipfile;
 } file_in_zip_read_info_s;
 
+#ifndef _WIN64
 typedef char unz_read_remaining_offset_check[(offsetof(file_in_zip_read_info_s, rest_read_uncompressed) == 84) ? 1 : -1];
+#endif
 
 struct unz_s {
 	FILE *file;
@@ -96,10 +98,12 @@ struct unz_s {
 };
 
 typedef char unz_file_info_size_check[(sizeof(unz_file_info) == 80) ? 1 : -1];
+#ifndef _WIN64
 typedef char unz_state_size_check[(sizeof(struct unz_s) == 128) ? 1 : -1];
 typedef char unz_file_info_offset_check[(offsetof(struct unz_s, cur_file_info) == 40) ? 1 : -1];
 typedef char unz_length_offset_check[(offsetof(struct unz_s, cur_file_info) + offsetof(unz_file_info, uncompressed_size) == 68) ? 1 : -1];
 typedef char unz_internal_info_offset_check[(offsetof(struct unz_s, cur_file_info_internal) == 120) ? 1 : -1];
 typedef char unz_read_state_offset_check[(offsetof(struct unz_s, pfile_in_zip_read) == 124) ? 1 : -1];
+#endif
 
 #endif

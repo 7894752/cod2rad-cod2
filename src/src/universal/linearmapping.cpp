@@ -96,14 +96,13 @@ static void LUBackSubstitution( const LinearMappingMatrix matrix, const int perm
 	int column;
 	int pivotRow;
 	double *pivotValue;
-	double sum;
 
 	firstNonzero = -1;
 	for ( row = 0; row < 3; row++ )
 	{
 		pivotRow = permutation[row];
 		pivotValue = &vector[pivotRow];
-		sum = *pivotValue;
+		double sum = *pivotValue;
 		*pivotValue = vector[row];
 		if ( firstNonzero >= 0 )
 		{
@@ -118,7 +117,7 @@ static void LUBackSubstitution( const LinearMappingMatrix matrix, const int perm
 	}
 	for ( row = 2; row >= 0; row-- )
 	{
-		sum = vector[row];
+		double sum = vector[row];
 		for ( column = row + 1; column < 3; column++ )
 			sum -= matrix[row][column] * vector[column];
 		vector[row] = sum / matrix[row][row];

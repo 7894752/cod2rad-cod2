@@ -1,4 +1,4 @@
-#line 1 "\\projects\\cod2src\\src\\script\\scr_stringlist.cpp"
+#line 1
 /*
 ===========================================================================
 Call of Duty 2 (2005) - script string list (script/scr_stringlist), as linked into cod2rad (2006).
@@ -131,9 +131,7 @@ const char *SL_DebugConvertToString( unsigned int stringValue )
 		return "<NULL>";
 	refStr = GetRefString( stringValue );
 	str = refStr->str;
-	if ( !str[( refStr->byteLen - 1 ) & 0xFF] )
-		return str;
-	return "<BINARY>";
+	return !str[( refStr->byteLen - 1 ) & 0xFF] ? str : "<BINARY>";
 }
 
 /*
@@ -209,13 +207,12 @@ static unsigned int GetHashCode( const char *str, unsigned int len )
 {
 	unsigned int hash;
 	const char *pos;
-	unsigned int n;
 
 	if ( len < 256 )
 	{
 		hash = 0;
 		pos = str;
-		for ( n = len; n; n-- )
+		for ( ; len; len-- )
 			hash = 31 * hash + *pos++;
 		return hash % ( HASH_TABLE_SIZE - 1 ) + 1;
 	}
@@ -274,20 +271,20 @@ unsigned int SL_FindStringOfLen( const char *str, unsigned int len )
 {
 	unsigned int hash;
 	HashEntry *entry;
-	RefString *refStr;
 	unsigned int stringValue;
 	unsigned int prev;
 	unsigned int index;
 	HashEntry *newEntry;
 	unsigned int byteLen;
 
+#line 324
 	assert( str );
 	hash = GetHashCode( str, len );
 	entry = &scrStringGlob.hashTable[hash];
 	if ( (entry->status_next & HASH_STAT_MASK) == HASH_STAT_HEAD )
 	{
 		byteLen = (unsigned char)len;
-		refStr = GetRefString( entry->u.str );
+		RefString *refStr = GetRefString( entry->u.str );
 		if ( refStr->byteLen == byteLen && !memcmp( refStr->str, str, len ) )
 		{
 #line 341
@@ -303,7 +300,7 @@ unsigned int SL_FindStringOfLen( const char *str, unsigned int len )
 		{
 #line 358
 			assert( (newEntry->status_next & HASH_STAT_MASK) == HASH_STAT_MOVABLE );
-			refStr = GetRefString( newEntry->u.str );
+			RefString *refStr = GetRefString( newEntry->u.str );
 			if ( refStr->byteLen == byteLen && !memcmp( refStr->str, str, len ) )
 			{
 				scrStringGlob.hashTable[prev].status_next = (scrStringGlob.hashTable[prev].status_next & HASH_STAT_MASK) | (newEntry->status_next & HASH_NEXT_MASK);
@@ -1020,7 +1017,12 @@ SL_RemoveRefToString
 */
 void SL_RemoveRefToString( unsigned int stringValue )
 {
-	SL_RemoveRefToStringOfLen( stringValue, SL_GetRefStringLen( GetRefString( stringValue ) ) + 1 );
+	RefString *refStr;
+	int len;
+
+	refStr = GetRefString( stringValue );
+	len = SL_GetRefStringLen( refStr ) + 1;
+	SL_RemoveRefToStringOfLen( stringValue, len );
 }
 
 

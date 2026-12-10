@@ -701,7 +701,7 @@ int FS_FileCompare( const char *s1, const char *s2 )
 FS_ShiftedStrStr
 =============
 */
-char *FS_ShiftedStrStr( const char *string, const char *substring, int shift )
+const char *FS_ShiftedStrStr( const char *string, const char *substring, int shift )
 {
 	char buf[MAX_OSPATH];
 	int i;
@@ -845,7 +845,8 @@ static int FS_FOpenFileRead_Internal( const char *filename, int *file, int uniqu
 				hash = FS_HashFileName( sanitizedName, search->iwd->hashSize );
 			if ( search->iwd && search->iwd->hashTable[hash] )
 			{
-				iwdFile = search->iwd->hashTable[hash];
+				iwd = search->iwd;
+				iwdFile = iwd->hashTable[hash];
 				do
 				{
 					if ( !FS_FilenameCompare( iwdFile->name, sanitizedName ) )
@@ -1535,30 +1536,6 @@ enum FsLocationMask
 
 /*
 =============
-FS_CheckLocation
-=============
-*/
-static bool FS_CheckLocation( const char *path, int location )
-{
-	if ( location == FS_LOC_ALL )
-		return true;
-	if ( (location & FS_LOC_MAIN) && !I_strncmp( path, "main", 4 ) )
-		return true;
-	if ( (location & FS_LOC_DEV) && !I_strncmp( path, "dev", 3 ) )
-		return true;
-	if ( (location & FS_LOC_TEMP) && !I_strncmp( path, "temp", 4 ) )
-		return true;
-	if ( (location & FS_LOC_RAW) && !I_strncmp( path, "raw", 3 ) )
-		return true;
-	if ( (location & FS_LOC_RAW_SHARED) && !I_strncmp( path, "raw_shared", 10 ) )
-		return true;
-	if ( (location & FS_LOC_DEVRAW) && !I_strncmp( path, "devraw", 6 ) )
-		return true;
-	return false;
-}
-
-/*
-=============
 FS_ListFilteredFiles
 =============
 */
@@ -1685,6 +1662,30 @@ const char **FS_ListFilteredFiles( searchpath_s *searchPath, const char *path, c
 extern "C" const char **FS_ListFiles( const char *path, const char *extension, int behavior, int *numfiles, int allocTrackType )
 {
 	return FS_ListFilteredFiles( fs_searchpaths, path, extension, NULL, behavior, numfiles, allocTrackType );
+}
+
+/*
+=============
+FS_CheckLocation
+=============
+*/
+static bool FS_CheckLocation( const char *path, int location )
+{
+	if ( location == FS_LOC_ALL )
+		return true;
+	if ( (location & FS_LOC_MAIN) && !I_strncmp( path, "main", 4 ) )
+		return true;
+	if ( (location & FS_LOC_DEV) && !I_strncmp( path, "dev", 3 ) )
+		return true;
+	if ( (location & FS_LOC_TEMP) && !I_strncmp( path, "temp", 4 ) )
+		return true;
+	if ( (location & FS_LOC_RAW) && !I_strncmp( path, "raw", 3 ) )
+		return true;
+	if ( (location & FS_LOC_RAW_SHARED) && !I_strncmp( path, "raw_shared", 10 ) )
+		return true;
+	if ( (location & FS_LOC_DEVRAW) && !I_strncmp( path, "devraw", 6 ) )
+		return true;
+	return false;
 }
 
 #line 2743
@@ -2017,7 +2018,7 @@ void FS_AddIwdFilesForGameDirectory( const char *path, const char *dir )
 		if ( !I_strncmp( sorted[i], "localized_", sizeof( "localized_" ) - 1 ) )
 			memcpy( sorted[i], "          ", sizeof( "          " ) - 1 );
 	}
-	qsort( sorted, numfiles, sizeof( char * ), iwdsort );
+	qsort( sorted, numfiles, 4, iwdsort );
 	for ( i = 0; i < numfiles; i++ )
 	{
 		if ( !I_strncmp( sorted[i], "          ", sizeof( "          " ) - 1 ) )
@@ -2239,7 +2240,7 @@ void FS_Startup( const char *gameName )
 		if ( fs_homepath->current.string[0] && I_stricmp( fs_homepath->current.string, fs_basepath->current.string ) )
 			FS_AddLocalizedGameDirectory( fs_homepath->current.string, fs_gameDirVar->current.string );
 	}
-	FS_DisplayPath( 0 );
+	FS_Path_f();
 	Dvar_ClearModified( fs_gameDirVar );
 	Com_Printf( "----------------------\n" );
 	Com_Printf( "%d files in iwd files\n", fs_iwdFileCount );

@@ -106,7 +106,7 @@ static void XModelCalcBasePose( XModelParts_s *modelParts )
 		tempQuat[1] = quats[1] * ( 1.0f / SHRT_MAX );
 		tempQuat[2] = quats[2] * ( 1.0f / SHRT_MAX );
 		tempQuat[3] = quats[3] * ( 1.0f / SHRT_MAX );
-		QuatMultiply( tempQuat, quatTrans[-*parentList].quat, quatTrans->quat );
+		QuatMultiply( tempQuat, ( quatTrans - *parentList )->quat, quatTrans->quat );
 		lenSq = Vec4LengthSq( quatTrans->quat );
 		if ( lenSq != 0.0f )
 		{
@@ -117,7 +117,7 @@ static void XModelCalcBasePose( XModelParts_s *modelParts )
 			quatTrans->quat[3] = 1.0f;
 			quatTrans->transWeight = 2.0f;
 		}
-		LocalMatrixTransformVectorQuatTrans( trans, &quatTrans[-*parentList], quatTrans->trans );
+		LocalMatrixTransformVectorQuatTrans( trans, quatTrans - *parentList, quatTrans->trans );
 		quats += 4;
 		trans += 3;
 		quatTrans++;
@@ -195,12 +195,12 @@ static XModelParts_s *XModelPartsLoadFile( XModel *model, const char *name, void
 		PrintMsg( "^1ERROR: xmodel '%s' has more than %d bones\n", name, DOBJ_MAX_PARTS - 1 );
 		return NULL;
 	}
-	size = sizeof( XBoneHierarchy_s ) - sizeof( hierarchy->parentList ) + numChildBones;
+	size = sizeof( XBoneHierarchy_s ) + ( numChildBones - 1 ) * sizeof( hierarchy->parentList[0] );
 	hierarchy = (XBoneHierarchy_s *)Alloc( size );
 	model->memUsage += size;
 	hierarchy->names = boneNames;
 	parentList = hierarchy->parentList;
-	size = sizeof( XModelParts_s ) - sizeof( DObjAnimMat ) + sizeof( DObjAnimMat ) * numBones;
+	size = sizeof( XModelParts_s ) + ( numBones - 1 ) * sizeof( DObjAnimMat );
 	modelParts = (XModelParts_s *)Alloc( size );
 	model->memUsage += size;
 	modelParts->hierarchy = hierarchy;
@@ -218,8 +218,9 @@ static XModelParts_s *XModelPartsLoadFile( XModel *model, const char *name, void
 		modelParts->quats = NULL;
 		modelParts->trans = NULL;
 	}
-	modelParts->partClassification = (unsigned char *)Alloc( numBones );
-	model->memUsage += numBones;
+	size = sizeof( unsigned char ) * numBones;
+	modelParts->partClassification = (unsigned char *)Alloc( size );
+	model->memUsage += size;
 
 #line 201
 	modelParts->numBones = numBones;
@@ -258,7 +259,7 @@ static XModelParts_s *XModelPartsLoadFile( XModel *model, const char *name, void
 XModelLoadConfigFile
 =============
 */
-static bool XModelLoadConfigFile( const unsigned char **pos, XModelConfig *config, const char *name )
+static bool XModelLoadConfigFile( const char *name, const unsigned char **pos, XModelConfig *config )
 {
 	short version;
 	int lodIndex;
@@ -419,7 +420,7 @@ XModel *XModelLoadFile( const char *name, void *(*Alloc)( int size ), void *(*Al
 		return NULL;
 	}
 	pos = buf;
-	if ( !XModelLoadConfigFile( &pos, &config, name ) )
+	if ( !XModelLoadConfigFile( name, &pos, &config ) )
 	{
 		FS_FreeFile( buf );
 		return NULL;
@@ -434,8 +435,8 @@ XModel *XModelLoadFile( const char *name, void *(*Alloc)( int size ), void *(*Al
 	model = (XModel *)Alloc( size );
 	model->memUsage = size;
 	XModelLoadCollData( &pos, model, AllocColl, name );
-	model->numLods = 0;
 	lodName = (char *)( model + 1 );
+	model->numLods = 0;
 	for ( i = 0; i < MAX_LODS; i++ )
 	{
 		strcpy( lodName, config.entries[i].filename );
@@ -508,7 +509,7 @@ XModel *XModelLoadFile( const char *name, void *(*Alloc)( int size ), void *(*Al
 XModelReadSurfaces
 =============
 */
-static void XModelReadSurfaces( XModel *model, XSurface_s **modelSurfs, int modelPartBits[DOBJ_MAX_PART_BITS], int surfCount, const unsigned char **pos,
+static void XModelReadSurfaces( XModel *model, const char *, XSurface_s **modelSurfs, int modelPartBits[DOBJ_MAX_PART_BITS], int surfCount, const unsigned char **pos,
 								void *(*Alloc)( int size ) )
 {
 	int surfIndex;
@@ -576,11 +577,13 @@ static XModelSurfs_s *R_XModelSurfsLoadFile( XModel *model, const char *name, vo
 				  "Rename the export file to fix.\n", name, modelName );
 		return NULL;
 	}
-	size = sizeof( XSurface_s * ) * modelNumSurfs + sizeof( XModelSurfs_s );
+	size = modelNumSurfs;
+	size *= sizeof( XSurface_s * );
+	size += sizeof( XModelSurfs_s );
 	modelSurfs = (XModelSurfs_s *)Alloc( size );
 	model->memUsage += size;
 	modelSurfs->surfs = (XSurface_s **)( modelSurfs + 1 );
-	XModelReadSurfaces( model, modelSurfs->surfs, modelSurfs->partBits, modelNumSurfs, &pos, Alloc );
+	XModelReadSurfaces( model, name, modelSurfs->surfs, modelSurfs->partBits, modelNumSurfs, &pos, Alloc );
 	FS_FreeFile( buf );
 	return modelSurfs;
 }

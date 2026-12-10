@@ -4,6 +4,7 @@ cod2rad (Call of Duty 2 tools, 2006) - command line parsing.
 ===========================================================================
 */
 #include "cmdline.h"
+#include "threads.h"
 #include "../src/universal/assertive.h"
 #include "../common/targetplatform.h"
 #include "../common/cmdlib.h"
@@ -28,8 +29,8 @@ static void SetDefaultOptions( void )
 	count = info.dwNumberOfProcessors;
 	if ( count < 1 )
 		count = 1;
-	else if ( count > 2 )
-		count = 2;
+	else if ( count > MAX_QUANTUM_THREADS )
+		count = MAX_QUANTUM_THREADS;
 
 	options.threads = count;
 	options.modelShadows = true;
@@ -37,14 +38,14 @@ static void SetDefaultOptions( void )
 	options.relight = true;
 	options.noRadiosity = false;
 	options.unused1 = false;
+	options.superSample = 2;
+	options.jitter = 0.75f;
 	options.traces = 32;
+	options.doubleTraces = 64;
+	options.groundTraces = 16;
 	options.groundTraceRadius = 24;
 	options.gridTraces = 32;
 	options.gridTraceRadius = 24;
-	options.superSample = 2;
-	options.jitter = 0.75f;
-	options.doubleTraces = 64;
-	options.groundTraces = 16;
 	options.sunDirection[0] = 0.441835f;
 	options.sunDirection[1] = 0.568070f;
 	options.sunDirection[2] = 0.694313f;
@@ -290,7 +291,7 @@ PCL_Threads
 */
 static int PCL_Threads( int argc, char **const argv )
 {
-	return PCL_Integer( argc, argv, &options.threads, 1, 2 );
+	return PCL_Integer( argc, argv, &options.threads, 1, MAX_QUANTUM_THREADS );
 }
 
 /*

@@ -1,0 +1,396 @@
+Differences of the 64-bit build (cod2rad64.exe) from the source in src/.
+
+cod2rad64.exe was linked about 3.4 hours before cod2rad.exe from a slightly different revision of the code. src/ holds the
+revision of cod2rad.exe; this patch holds the differences: 18 changes in 16 files (25 hunks), listed in
+docs/RECONSTRUCTION_NOTES.md. build/build64.py applies it to its staged copy of src/ before compiling; every hunk must apply
+exactly, or the build stops. Each change was compiled both ways with both compilers: neither text gives the original machine
+code of the other program.
+
+--- a/src/cod2map/aabbtree.cpp
++++ b/src/cod2map/aabbtree.cpp
+@@ -111,7 +111,7 @@
+ 		pointIndex = 0;
+ 		entering = 0;
+ 		oldOn = 0;
+-		next = I_fmin( g_aabbSplitMins[0], g_aabbSplitPoints[0] );
++		next = g_aabbSplitPoints[0] - g_aabbSplitMins[0] >= 0 ? g_aabbSplitMins[0] : g_aabbSplitPoints[0];
+ 		while ( next < FLT_MAX )
+ 		{
+ 			distance = next;
+@@ -396,10 +396,10 @@
+ {
+ 	struct
+ 	{
++		int		indices[0x8000];
+ 		float	minLimits[0x8000];
+ 		float	maxLimits[0x8000];
+ 		float	pointLimits[0x8000];
+-		int		indices[0x8000];
+ 	} scratch;
+ 	int		*indices;
+ 	int		item;
+--- a/src/cod2rad/compile.cpp
++++ b/src/cod2rad/compile.cpp
+@@ -21,8 +21,8 @@
+ #include "pointlights.h"
+ #include <float.h>
+ 
+-#define LIGHT_TRANSPORTS_PER_BLOCK	13
+-#define LIGHT_TRANSPORT_BLOCKS		51
++#define LIGHT_TRANSPORTS_PER_BLOCK	15
++#define LIGHT_TRANSPORT_BLOCKS		43
+ 
+ struct LightTransport
+ {
+--- a/src/cod2rad/geometry.cpp
++++ b/src/cod2rad/geometry.cpp
+@@ -1090,10 +1090,9 @@
+ {
+ 	Vec3Normalize( basis[0] );
+ 	Vec3Mad( basis[1], -Vec3Dot( basis[1], basis[0] ), basis[0], basis[1] );
+-	float *secondaryAxis = basis[1];
+-	Vec3Normalize( secondaryAxis );
++	Vec3Normalize( basis[1] );
+ 	Vec3Mad( basis[2], -Vec3Dot( basis[2], basis[0] ), basis[0], basis[2] );
+-	Vec3Mad( basis[2], -Vec3Dot( basis[2], secondaryAxis ), secondaryAxis, basis[2] );
++	Vec3Mad( basis[2], -Vec3Dot( basis[2], basis[1] ), basis[1], basis[2] );
+ 	Vec3Normalize( basis[2] );
+ }
+ 
+--- a/src/cod2rad/lightgrid.cpp
++++ b/src/cod2rad/lightgrid.cpp
+@@ -291,6 +291,17 @@
+ 	return false;
+ }
+ 
++/*
++=============
++GetGridSamplePoint
++=============
++*/
++/* Its name and shape are guesses. */
++static const GridSamplePoint *GetGridSamplePoint( const int *index )
++{
++	return index ? &lightGridGlob.points[*index] : NULL;
++}
++
+ #line 290
+ /*
+ =============
+@@ -305,6 +316,7 @@
+ 	int pointCount;
+ 	int nextIndex;
+ 	int lastIndex;
++	GridSamplePoint *point;
+ 
+ #line 299
+ 	assertWithInt( lightGridGlob.pointCount > 0, lightGridGlob.pointCount );
+@@ -318,9 +330,10 @@
+ 	pointCount = lightGridGlob.pointCount;
+ 	for ( pointIndex = pointCount - 1; pointIndex; pointIndex-- )
+ 	{
++		point = &lightGridGlob.points[pointIndex];
+ 		nextIndex = pointIndex + 1;
+-		if ( !CompareGridSamplePoints( &lightGridGlob.points[pointIndex], &lightGridGlob.points[nextIndex] )
+-			|| IsBadGridPoint( &lightGridGlob.points[pointIndex] ) )
++		if ( !CompareGridSamplePoints( point, GetGridSamplePoint( &nextIndex ) )
++			|| IsBadGridPoint( point ) )
+ 		{
+ 			lastIndex = --lightGridGlob.pointCount;
+ 			memcpy( lightGridGlob.points[pointIndex], lightGridGlob.points[lastIndex], sizeof( GridSamplePoint ) );
+--- a/src/cod2rad/lightmap_bleed.cpp
++++ b/src/cod2rad/lightmap_bleed.cpp
+@@ -349,7 +349,7 @@
+ 	dst = 1 - src;
+ 	for ( t = 0; t < lmapHeight; t++ )
+ 	{
+-		tMin = I_max( t - 1, 0 );
++		tMin = t - 1 < 0 ? 0 : t - 1;
+ 		tMax = lmapHeight - 1 < t + 1 ? lmapHeight - 1 : t + 1;
+ 		for ( s = 0; s < lmapWidth; s++ )
+ 		{
+@@ -359,7 +359,7 @@
+ 				callbacks->CopySample( pingPongSamples[src], s, t, pingPongSamples[dst] );
+ 				continue;
+ 			}
+-			sMin = I_max( s - 1, 0 );
++			sMin = s - 1 < 0 ? 0 : s - 1;
+ 			sMax = lmapWidth - 1 < s + 1 ? lmapWidth - 1 : s + 1;
+ 			totalWeight = 0.0f;
+ 			for ( neighborT = tMin; neighborT <= tMax; neighborT++ )
+--- a/src/cod2rad/pointlights.cpp
++++ b/src/cod2rad/pointlights.cpp
+@@ -149,7 +149,7 @@
+ 	assertWithInt( light->def->type == GFX_LIGHT_TYPE_POINT, light->def->type );
+ 
+ 	Vec3Sub( light->origin, point, delta );
+-	distanceSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2];
++	distanceSq = Vec3LengthSq( delta );
+ 	if ( distanceSq > light->radius * light->radius )
+ 		return 0;
+ 	distance = (float)sqrt( distanceSq );
+@@ -181,7 +181,7 @@
+ 		attenuation = 1.0f;
+ 		if ( light->isSpot )
+ 		{
+-			angle = Vec3Dot( light->direction, direction );
++			angle = Vec3Dot( direction, light->direction );
+ 			if ( angle <= light->cosOuter )
+ 				return 0;
+ 			ramp = angle * light->coneScale + light->coneBias;
+--- a/src/cod2rad/poly2d.cpp
++++ b/src/cod2rad/poly2d.cpp
+@@ -225,13 +225,9 @@
+ 				centroid[0] = 0.0f;
+ 				centroid[1] = 0.0f;
+ 				for ( vertex = 0; vertex < cellCount; vertex++ )
+-				{
+-					centroid[0] += buffers[cellIndex][vertex][0];
+-					centroid[1] += buffers[cellIndex][vertex][1];
+-				}
++					Vec2Add( centroid, buffers[cellIndex][vertex], centroid );
+ 				inverseCount = 1.0f / cellCount;
+-				centroid[0] *= inverseCount;
+-				centroid[1] *= inverseCount;
++				Vec2Scale( centroid, inverseCount, centroid );
+ 			}
+ 			callback( area, centroid, buffers[cellIndex], cellCount, user );
+ 		}
+--- a/src/cod2rad/polyfile.cpp
++++ b/src/cod2rad/polyfile.cpp
+@@ -21,7 +21,7 @@
+ */
+ void Map_ReadPolyFile( const char *name )
+ {
+-	char filename[256];
++	char filename[64];
+ 	char materialName[1024];
+ 	char line[1024];
+ 	FILE *file;
+--- a/src/cod2rad/threads.cpp
++++ b/src/cod2rad/threads.cpp
+@@ -26,7 +26,7 @@
+ 
+ QuantumThreadGlobals threadGlob;
+ /* Unreferenced storage retained beside the thread state. */
+-char threadData[1712]; /* Name is a recorded guess. */
++char threadData[1704]; /* Name is a recorded guess. */
+ 
+ /*
+ =============
+--- a/src/cod2rad/threads.h
++++ b/src/cod2rad/threads.h
+@@ -6,7 +6,7 @@
+ #ifndef THREADS_H
+ #define THREADS_H
+ 
+-#define MAX_QUANTUM_THREADS	2
++#define MAX_QUANTUM_THREADS	4
+ 
+ typedef void (*QuantumFunction)( int quantum, int thread );
+ 
+--- a/src/common/bspfile.c
++++ b/src/common/bspfile.c
+@@ -177,6 +177,15 @@
+ int			staticModelCount; /* Name is a recorded guess. */
+ int			numStatic; /* Name is a recorded guess. */
+ int			numSmodels; /* Name is a recorded guess. */
++/* Five more counters, which nothing in this tool reads. They change
++   where the large BSP arrays after them are placed in memory. Their
++   names are guesses.
++ */
++int			meshCount; /* Name is a recorded guess. */
++int			numMeshIndices; /* Name is a recorded guess. */
++int			decalTriCount; /* Name is a recorded guess. */
++int			shadowLightCount; /* Name is a recorded guess. */
++int			numStrips; /* Name is a recorded guess. */
+ entity_t	entities[MAX_MAP_ENTITIES];
+ 
+ char		bspFileExtension[10];
+--- a/src/src/gfx_d3d/r_image_wavelet.cpp
++++ b/src/src/gfx_d3d/r_image_wavelet.cpp
+@@ -1564,10 +1564,14 @@
+ */
+ static void Wavelet_ConsumeBits( unsigned short bitCount, WaveletDecode *decode )
+ {
++	unsigned int nextData;
++
++#line 30
+ 	assert( bitCount > 0 && bitCount <= 16 );
+ 	assert( decode->bit >= 0 && decode->bit < 8 );
+ 	decode->value >>= bitCount;
+-	decode->value |= ( ( decode->data[0] | ( decode->data[1] << 8 ) | ( decode->data[2] << 16 ) | ( (unsigned int)decode->data[3] << 24 ) ) >> decode->bit ) << ( 16 - bitCount );
++	nextData = decode->data[0] | ( ( decode->data[1] | ( ( decode->data[2] | ( (unsigned int)decode->data[3] << 8 ) ) << 8 ) ) << 8 );
++	decode->value |= ( nextData >> decode->bit ) << ( 16 - bitCount );
+ 	decode->bit += bitCount;
+ 	decode->data += decode->bit >> 3;
+ 	decode->bit &= 7;
+@@ -1658,10 +1662,15 @@
+ 	int alpha0;
+ 	int alpha1;
+ 	int base;
+-	int blue = 0, green = 1, red = 2;
++	int dstChanOffset[4];
+ #line 115
+ 	assert( decode->bpp == decode->channels || (decode->bpp == 4 && decode->channels == 3) );
+ 	assert( decode->mipLevel >= 0 );
++	dstChanOffset[0] = 0;
++	dstChanOffset[1] = 1;
++	dstChanOffset[2] = 2;
++	dstChanOffset[3] = 3;
++#line 117
+ 	w = decode->width >> decode->mipLevel;
+ 	h = decode->height >> decode->mipLevel;
+ 
+@@ -1717,11 +1726,11 @@
+ 				coefficients[0][0] = Wavelet_DecodeValue( waveletDecodeBlue, 9, 255, decode );
+ 				coefficients[0][1] = Wavelet_DecodeValue( waveletDecodeBlue, 9, 255, decode );
+ 				coefficients[0][2] = Wavelet_DecodeValue( waveletDecodeBlue, 9, 255, decode );
+-				base = 2 * src[blue];
+-				dst[blue] = ( ( coefficients[0][0] + coefficients[0][1] + base + coefficients[0][2] ) >> 1 ) + evenOddParity;
+-				dst[dstBpp + blue] = ( coefficients[0][0] + base - coefficients[0][2] - coefficients[0][1] ) >> 1;
+-				dst[stride + blue] = ( coefficients[0][1] + base - coefficients[0][2] - coefficients[0][0] ) >> 1;
+-				dst[stride + dstBpp + blue] = ( coefficients[0][2] + base - coefficients[0][1] - coefficients[0][0] ) >> 1;
++				base = 2 * src[dstChanOffset[0]];
++				dst[dstChanOffset[0]] = ( ( coefficients[0][0] + coefficients[0][1] + base + coefficients[0][2] ) >> 1 ) + evenOddParity;
++				dst[dstBpp + dstChanOffset[0]] = ( coefficients[0][0] + base - coefficients[0][2] - coefficients[0][1] ) >> 1;
++				dst[stride + dstChanOffset[0]] = ( coefficients[0][1] + base - coefficients[0][2] - coefficients[0][0] ) >> 1;
++				dst[stride + dstBpp + dstChanOffset[0]] = ( coefficients[0][2] + base - coefficients[0][1] - coefficients[0][0] ) >> 1;
+ 				if ( decode->channels >= 3 )
+ 				{
+ 					evenOddParity = decode->value & 1;
+@@ -1729,21 +1738,21 @@
+ 					coefficients[1][0] = coefficients[0][0] + Wavelet_DecodeValue( waveletDecodeRedGreen, 10, 510, decode );
+ 					coefficients[1][1] = coefficients[0][1] + Wavelet_DecodeValue( waveletDecodeRedGreen, 10, 510, decode );
+ 					coefficients[1][2] = coefficients[0][2] + Wavelet_DecodeValue( waveletDecodeRedGreen, 10, 510, decode );
+-					base = 2 * src[green];
+-					dst[green] = ( ( base + coefficients[1][0] + coefficients[1][2] + coefficients[1][1] ) >> 1 ) + evenOddParity;
+-					dst[dstBpp + green] = ( base + coefficients[1][0] - coefficients[1][2] - coefficients[1][1] ) >> 1;
+-					dst[stride + green] = ( base + coefficients[1][1] - coefficients[1][2] - coefficients[1][0] ) >> 1;
+-					dst[stride + dstBpp + green] = ( base + coefficients[1][2] - coefficients[1][1] - coefficients[1][0] ) >> 1;
++					base = 2 * src[dstChanOffset[1]];
++					dst[dstChanOffset[1]] = ( ( base + coefficients[1][0] + coefficients[1][2] + coefficients[1][1] ) >> 1 ) + evenOddParity;
++					dst[dstBpp + dstChanOffset[1]] = ( base + coefficients[1][0] - coefficients[1][2] - coefficients[1][1] ) >> 1;
++					dst[stride + dstChanOffset[1]] = ( base + coefficients[1][1] - coefficients[1][2] - coefficients[1][0] ) >> 1;
++					dst[stride + dstBpp + dstChanOffset[1]] = ( base + coefficients[1][2] - coefficients[1][1] - coefficients[1][0] ) >> 1;
+ 					evenOddParity = decode->value & 1;
+ 					Wavelet_ConsumeBits( 1, decode );
+ 					coefficients[2][0] = coefficients[0][0] + Wavelet_DecodeValue( waveletDecodeRedGreen, 10, 510, decode );
+ 					coefficients[2][1] = coefficients[0][1] + Wavelet_DecodeValue( waveletDecodeRedGreen, 10, 510, decode );
+ 					coefficients[2][2] = coefficients[0][2] + Wavelet_DecodeValue( waveletDecodeRedGreen, 10, 510, decode );
+-					base = 2 * src[red];
+-					dst[red] = ( ( base + coefficients[2][0] + coefficients[2][2] + coefficients[2][1] ) >> 1 ) + evenOddParity;
+-					dst[dstBpp + red] = ( base + coefficients[2][0] - coefficients[2][2] - coefficients[2][1] ) >> 1;
+-					dst[stride + red] = ( base + coefficients[2][1] - coefficients[2][2] - coefficients[2][0] ) >> 1;
+-					dst[stride + dstBpp + red] = ( base + coefficients[2][2] - coefficients[2][1] - coefficients[2][0] ) >> 1;
++					base = 2 * src[dstChanOffset[2]];
++					dst[dstChanOffset[2]] = ( ( base + coefficients[2][0] + coefficients[2][2] + coefficients[2][1] ) >> 1 ) + evenOddParity;
++					dst[dstBpp + dstChanOffset[2]] = ( base + coefficients[2][0] - coefficients[2][2] - coefficients[2][1] ) >> 1;
++					dst[stride + dstChanOffset[2]] = ( base + coefficients[2][1] - coefficients[2][2] - coefficients[2][0] ) >> 1;
++					dst[stride + dstBpp + dstChanOffset[2]] = ( base + coefficients[2][2] - coefficients[2][1] - coefficients[2][0] ) >> 1;
+ 				}
+ 			}
+ 			if ( decode->channels != 3 )
+--- a/src/src/universal/assertive.h
++++ b/src/src/universal/assertive.h
+@@ -42,7 +42,7 @@
+ 
+ #undef assert
+ #define assert( expr ) \
+-	if ( !(expr) ) ASSERT_HANDLER( #expr, 0 )
++	if ( !(expr) ) ASSERT_HANDLER( #expr, 0 ) else
+ 
+ #define assertMsg( expr, msg ) \
+ 	if ( !(expr) ) ASSERT_HANDLER( va( "%s\n\t%s", #expr, msg ), 0 )
+--- a/src/src/universal/com_math.cpp
++++ b/src/src/universal/com_math.cpp
+@@ -2531,19 +2531,32 @@
+ */
+ void GetRotatedBounds( const vec3_t baseBounds[2], const vec3_t origin, const vec3_t axis[3], vec3_t rotatedBounds[2] )
+ {
+-	int axisIndex, j;
++	const unsigned char *boundsBytes;
++	const float *minCorner;
++	const float *maxCorner;
++	int axisIndex;
+ 	int offset;
+ 
++	boundsBytes = (const unsigned char *)baseBounds;
+ 	for ( axisIndex = 0; axisIndex < 3; axisIndex++ )
+ 	{
+ 		rotatedBounds[0][axisIndex] = origin[axisIndex];
+ 		rotatedBounds[1][axisIndex] = origin[axisIndex];
+-		for ( j = 0; j < 3; j++ )
+-		{
+-			offset = *(int *)&axis[j][axisIndex] < 0 ? sizeof( vec3_t ) : 0;
+-			rotatedBounds[0][axisIndex] += ( (const float *)( (const char *)baseBounds + offset ) )[j] * axis[j][axisIndex];
+-			rotatedBounds[1][axisIndex] += ( (const float *)( (const char *)baseBounds[1] - offset ) )[j] * axis[j][axisIndex];
+-		}
++		offset = *(int *)&axis[0][axisIndex] < 0 ? sizeof( vec3_t ) : 0;
++		minCorner = (const float *)( boundsBytes + offset );
++		maxCorner = (const float *)( boundsBytes + sizeof( vec3_t ) - offset );
++		rotatedBounds[0][axisIndex] += minCorner[0] * axis[0][axisIndex];
++		rotatedBounds[1][axisIndex] += maxCorner[0] * axis[0][axisIndex];
++		offset = *(int *)&axis[1][axisIndex] < 0 ? sizeof( vec3_t ) : 0;
++		minCorner = (const float *)( boundsBytes + offset );
++		maxCorner = (const float *)( boundsBytes + sizeof( vec3_t ) - offset );
++		rotatedBounds[0][axisIndex] += minCorner[1] * axis[1][axisIndex];
++		rotatedBounds[1][axisIndex] += maxCorner[1] * axis[1][axisIndex];
++		offset = *(int *)&axis[2][axisIndex] < 0 ? sizeof( vec3_t ) : 0;
++		minCorner = (const float *)( boundsBytes + offset );
++		maxCorner = (const float *)( boundsBytes + sizeof( vec3_t ) - offset );
++		rotatedBounds[0][axisIndex] += minCorner[2] * axis[2][axisIndex];
++		rotatedBounds[1][axisIndex] += maxCorner[2] * axis[2][axisIndex];
+ 	}
+ }
+ 
+--- a/src/src/universal/linearmapping.cpp
++++ b/src/src/universal/linearmapping.cpp
+@@ -134,17 +134,14 @@
+ {
+ 	LinearMappingVector residual;
+ 	int row;
+-
+-	row = 0;
+-	do
+-	{
+-		double sum = originalMatrix[row][0] * solution[0] - originalVector[row];
+-		sum += originalMatrix[row][1] * solution[1];
+-		sum += originalMatrix[row][2] * solution[2];
+-		residual[row] = sum;
+-		row++;
+-	}
+-	while ( row < 3 );
++	int column;
++
++	for ( row = 0; row < 3; row++ )
++	{
++		residual[row] = -originalVector[row];
++		for ( column = 0; column < 3; column++ )
++			residual[row] += originalMatrix[row][column] * solution[column];
++	}
+ 	LUBackSubstitution( matrix, permutation, residual );
+ 	solution[0] -= residual[0];
+ 	solution[1] -= residual[1];
+--- a/src/src/xanim/dobj.cpp
++++ b/src/src/xanim/dobj.cpp
+@@ -682,7 +682,8 @@
+ #line 768
+ 					assert( parentIndex < boneIndex );
+ 
+-					*childMat = sourceMat[parentIndex];
++					parentMat = &sourceMat[parentIndex];
++					*childMat = *parentMat;
+ 
+ #line 773
+ 					assertVec4NotNaN( childMat->quat );
+@@ -833,7 +834,8 @@
+ #line 896
+ 				assert( parentIndex < boneIndex );
+ 
+-				*childMat = sourceMat[parentIndex];
++				parentMat = &sourceMat[parentIndex];
++				*childMat = *parentMat;
+ 
+ #line 901
+ 				assertVec4NotNaN( childMat->quat );

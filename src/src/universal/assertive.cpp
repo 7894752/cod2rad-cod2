@@ -19,8 +19,15 @@ enum AssertOccurance
 	ASSERT_RECURSIVE_OCCURANCE,
 };
 
+#ifndef _WIN64
 static char lineBuffer[0x8000];
+#endif
 static char modulePath[MAX_PATH];
+/* Window handle of the game's assert dialog; this tool never sets it.
+   The name is a guess (the Black Ops assert code keeps a g_hwndGame
+   next to HideWindowCallback). */
+HWND g_hwndGame;
+#line 26
 #define ASSERT_MESSAGE_BUFFER_CAPACITY 4096
 static char message[ASSERT_MESSAGE_BUFFER_CAPACITY] = { 0 };
 
@@ -55,6 +62,7 @@ void FixWindowsDesktop()
 	ReleaseDC( hwndDesktop, hdc );
 }
 
+#ifndef _WIN64
 struct LineAddress
 {
 	const char *file;
@@ -140,6 +148,7 @@ struct MapFileInfo
 };
 
 static MapFileInfo *moduleList = NULL;
+#endif
 static int lastAssertType = 0;
 
 /*
@@ -147,6 +156,7 @@ static int lastAssertType = 0;
 StringInfo
 =============
 */
+#ifndef _WIN64
 StringInfo::StringInfo( const char *source, int sourceHash, StringInfo *head )
 {
 	next = head;
@@ -634,6 +644,7 @@ int DoStackTrace( char *buffer, int maxFrames, int skipFrames )
 	}
 	return out - buffer;
 }
+#endif
 
 /*
 =============
@@ -732,7 +743,9 @@ static void BuildAssertMessage( char *buffer, const char *expression, const char
 	if ( !GetModuleFileNameA( 0, modulePath, sizeof( modulePath ) ) )
 		strcpy( modulePath, "<unknown application>" );
 	end = buffer + sprintf( buffer, "Expression:\n\t%s\n\nModule:\t%s\nFile:\t%s\nLine:\t%d\n\n", expression, modulePath, file, line );
+#ifndef _WIN64
 	DoStackTrace( end, 32, skipFrames + 1 );
+#endif
 }
 
 /*

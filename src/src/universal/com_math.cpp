@@ -118,6 +118,10 @@ FastSinCosDouble
 =============
 */
 __inline void FastSinCosDouble( double radians, double *sinOut, double *cosOut ) {
+#ifdef _WIN64
+	*sinOut = sin( radians );
+	*cosOut = cos( radians );
+#else
 	__asm {
 		push eax
 		push ecx
@@ -130,6 +134,8 @@ __inline void FastSinCosDouble( double radians, double *sinOut, double *cosOut )
 		pop ecx
 		pop eax
 	}
+#endif
+#line 133
 }
 
 /*
@@ -138,6 +144,10 @@ FastSinCos
 =============
 */
 __inline void FastSinCos( float radians, float *sinOut, float *cosOut ) {
+#ifdef _WIN64
+	*sinOut = sin( radians );
+	*cosOut = cos( radians );
+#else
 	__asm {
 		push eax
 		push ecx
@@ -150,6 +160,8 @@ __inline void FastSinCos( float radians, float *sinOut, float *cosOut ) {
 		pop ecx
 		pop eax
 	}
+#endif
+#line 153
 }
 
 /*
@@ -2909,6 +2921,74 @@ void SetPlaneSignbits( cplane_t *out ) {
 }
 
 #pragma warning( disable: 4035 )
+#ifdef _WIN64
+/* Dead-code reconstruction (not original source): portable Q3 BoxOnPlaneSide
+   C fallback for x64, matching CoD2 Mac at line 3329 (all eight sign cases and
+   axial cases). Original tool membership and exact spelling are unproved. */
+int BoxOnPlaneSide (vec3_t emins, vec3_t emaxs, struct cplane_s *p)
+{
+	float	dist1, dist2;
+	int		sides;
+
+// fast axial cases
+	if (p->type < 3)
+	{
+		if (p->dist <= emins[p->type])
+			return 1;
+		if (p->dist >= emaxs[p->type])
+			return 2;
+		return 3;
+	}
+
+// general case
+	switch (p->signbits)
+	{
+	case 0:
+		dist1 = p->normal[0]*emaxs[0] + p->normal[1]*emaxs[1] + p->normal[2]*emaxs[2];
+		dist2 = p->normal[0]*emins[0] + p->normal[1]*emins[1] + p->normal[2]*emins[2];
+		break;
+	case 1:
+		dist1 = p->normal[0]*emins[0] + p->normal[1]*emaxs[1] + p->normal[2]*emaxs[2];
+		dist2 = p->normal[0]*emaxs[0] + p->normal[1]*emins[1] + p->normal[2]*emins[2];
+		break;
+	case 2:
+		dist1 = p->normal[0]*emaxs[0] + p->normal[1]*emins[1] + p->normal[2]*emaxs[2];
+		dist2 = p->normal[0]*emins[0] + p->normal[1]*emaxs[1] + p->normal[2]*emins[2];
+		break;
+	case 3:
+		dist1 = p->normal[0]*emins[0] + p->normal[1]*emins[1] + p->normal[2]*emaxs[2];
+		dist2 = p->normal[0]*emaxs[0] + p->normal[1]*emaxs[1] + p->normal[2]*emins[2];
+		break;
+	case 4:
+		dist1 = p->normal[0]*emaxs[0] + p->normal[1]*emaxs[1] + p->normal[2]*emins[2];
+		dist2 = p->normal[0]*emins[0] + p->normal[1]*emins[1] + p->normal[2]*emaxs[2];
+		break;
+	case 5:
+		dist1 = p->normal[0]*emins[0] + p->normal[1]*emaxs[1] + p->normal[2]*emins[2];
+		dist2 = p->normal[0]*emaxs[0] + p->normal[1]*emins[1] + p->normal[2]*emaxs[2];
+		break;
+	case 6:
+		dist1 = p->normal[0]*emaxs[0] + p->normal[1]*emins[1] + p->normal[2]*emins[2];
+		dist2 = p->normal[0]*emins[0] + p->normal[1]*emaxs[1] + p->normal[2]*emaxs[2];
+		break;
+	case 7:
+		dist1 = p->normal[0]*emins[0] + p->normal[1]*emins[1] + p->normal[2]*emins[2];
+		dist2 = p->normal[0]*emaxs[0] + p->normal[1]*emaxs[1] + p->normal[2]*emaxs[2];
+		break;
+	default:
+		dist1 = dist2 = 0;		// shut up compiler
+		break;
+	}
+
+	sides = 0;
+	if (dist1 >= p->dist)
+		sides = 1;
+	if (dist2 < p->dist)
+		sides |= 2;
+
+	return sides;
+}
+#else
 #line 3399
 __declspec( naked ) int BoxOnPlaneSide( vec3_t emins, vec3_t emaxs, struct cplane_s *p )
 {
@@ -3141,6 +3221,7 @@ Lerror:
 	sanityCheckFail( "BoxOnPlaneSide: invalid signbits for plane" );
 	__debugbreak();
 }
+#endif
 #pragma warning( default: 4035 )
 
 #line 3634

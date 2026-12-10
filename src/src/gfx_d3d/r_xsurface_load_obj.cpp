@@ -136,14 +136,15 @@ XSurface_s *XModelReadSurface( XModel *model, int partBits[DOBJ_MAX_PART_BITS], 
 				}
 				continue;
 			}
+			verts++;
 		}
 		else
 		{
 			verts->offset[0] = ConsumeFloat( pos );
 			verts->offset[1] = ConsumeFloat( pos );
 			verts->offset[2] = ConsumeFloat( pos );
+			verts++;
 		}
-		verts++;
 	}
 
 	allocCount = (surface->triCount + 1) & ~1;

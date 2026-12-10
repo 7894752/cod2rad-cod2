@@ -635,7 +635,7 @@ static DvarValue Dvar_ClampValueToDomain( unsigned char type, DvarValue value, c
 	case DVAR_TYPE_ENUM:
 		if ( value.integer < 0 || value.integer >= domain.enumeration.stringCount )
 		{
-			value = resetValue;
+			value.integer = resetValue.integer;
 			assertWithInt( value.integer >= 0 && value.integer < domain.enumeration.stringCount || value.integer == 0, value.integer );
 #line 631
 		}
@@ -1423,8 +1423,8 @@ static void Dvar_UpdateValue( dvar_s *dvar, DvarValue value )
 		Vec4Copy( value.vector, dvar->latched.vector );
 		break;
 	default:
-		dvar->latched = value;
 		dvar->current = value;
+		dvar->latched = value;
 		break;
 	}
 }

@@ -20,10 +20,7 @@ extern "C" {
 #include "pointlights.h"
 #include "threads.h"
 
-struct GridSamplePoint
-{
-	unsigned short pos[3];
-};
+typedef unsigned short GridSamplePoint[3];
 
 struct VisCacheLogEntry
 {
@@ -177,9 +174,9 @@ static void LoadVisCacheLog( void )
 			fclose( file );
 			ErrorMsg( "Error while reading %s", filename );
 		}
-		lightGridGlob.points[pointIndex].pos[0] = visCacheEntry.gridPos[0];
-		lightGridGlob.points[pointIndex].pos[1] = visCacheEntry.gridPos[1];
-		lightGridGlob.points[pointIndex].pos[2] = visCacheEntry.gridPos[2];
+		lightGridGlob.points[pointIndex][0] = visCacheEntry.gridPos[0];
+		lightGridGlob.points[pointIndex][1] = visCacheEntry.gridPos[1];
+		lightGridGlob.points[pointIndex][2] = visCacheEntry.gridPos[2];
 	}
 	fclose( file );
 	lightGridGlob.pointCount = pointCount;
@@ -196,12 +193,12 @@ static int CompareGridSamplePoints( const void *a, const void *b )
 	const GridSamplePoint *pointA = (const GridSamplePoint *)a;
 	const GridSamplePoint *pointB = (const GridSamplePoint *)b;
 
-	delta = pointA->pos[0] - pointB->pos[0];
+	delta = (*pointA)[0] - (*pointB)[0];
 	if ( !delta )
 	{
-		delta = pointA->pos[1] - pointB->pos[1];
+		delta = (*pointA)[1] - (*pointB)[1];
 		if ( !delta )
-			delta = pointA->pos[2] - pointB->pos[2];
+			delta = (*pointA)[2] - (*pointB)[2];
 	}
 	return delta;
 }
@@ -227,9 +224,9 @@ static void AddStaticModelGridPoints( void )
 		z = FloorToInt( ( point->xyz[2] - MIN_WORLD_COORD ) * ( 1.0f / 64 ) );
 		for ( corner = 0; corner < 8; corner++ )
 		{
-			lightGridGlob.points[lightGridGlob.pointCount].pos[0] = x + ( corner & 1 );
-			lightGridGlob.points[lightGridGlob.pointCount].pos[1] = y + ( ( corner >> 1 ) & 1 );
-			lightGridGlob.points[lightGridGlob.pointCount].pos[2] = z + ( corner >> 2 );
+			lightGridGlob.points[lightGridGlob.pointCount][0] = x + ( corner & 1 );
+			lightGridGlob.points[lightGridGlob.pointCount][1] = y + ( ( corner >> 1 ) & 1 );
+			lightGridGlob.points[lightGridGlob.pointCount][2] = z + ( ( corner >> 2 ) & 1 );
 			lightGridGlob.pointCount++;
 		}
 		delete point;
@@ -243,9 +240,9 @@ GridSamplePointToWorld
 */
 static void GridSamplePointToWorld( const GridSamplePoint *point, float origin[3] )
 {
-	origin[0] = (float)( ( point->pos[0] - 4096 ) * 32 );
-	origin[1] = (float)( ( point->pos[1] - 4096 ) * 32 );
-	origin[2] = (float)( ( point->pos[2] - 2048 ) * 64 );
+	origin[0] = (float)( ( (*point)[0] - 4096 ) * 32 );
+	origin[1] = (float)( ( (*point)[1] - 4096 ) * 32 );
+	origin[2] = (float)( ( (*point)[2] - 2048 ) * 64 );
 }
 
 /*
@@ -326,7 +323,7 @@ static void RemoveBadOrDuplicateGridPoints( void )
 			|| IsBadGridPoint( &lightGridGlob.points[pointIndex] ) )
 		{
 			lastIndex = --lightGridGlob.pointCount;
-			lightGridGlob.points[pointIndex] = lightGridGlob.points[lastIndex];
+			memcpy( lightGridGlob.points[pointIndex], lightGridGlob.points[lastIndex], sizeof( GridSamplePoint ) );
 		}
 	}
 }
@@ -360,7 +357,7 @@ static void LoadGridPoints( void )
 CheckGridTraces
 =============
 */
-static void CheckGridTraces( dlightGridEntry_t *entry, const float origin[3], int thread )
+static void CheckGridTraces( int thread, const float origin[3], dlightGridEntry_t *entry )
 {
 	int corner;
 	float dir[3];
@@ -401,21 +398,23 @@ static dlightGridEntry_t *AddLightGridEntry( int thread, const GridSamplePoint *
 {
 	float origin[3];
 	int entryIndex;
+	dlightGridEntry_t *entry;
 	unsigned short x;
 	unsigned short y;
 	unsigned short z;
 
 	GridSamplePointToWorld( point, origin );
-	AcquireThreadLock( (unsigned int)lightGridPoints );
+	AcquireThreadLock( lightGridPoints );
 	entryIndex = lightGridPointCount++;
-	ReleaseThreadLock( (unsigned int)lightGridPoints );
-	z = point->pos[2];
-	x = point->pos[0];
-	y = point->pos[1];
+	ReleaseThreadLock( lightGridPoints );
+	entry = &lightGridPoints[entryIndex];
+	y = (*point)[1];
+	z = (*point)[2];
+	x = (*point)[0];
 	lightGridPoints[entryIndex].xyz = ( ( x >> 2 ) << 21 ) | ( ( y >> 2 ) << 10 ) | ( z >> 2 );
 	lightGridPoints[entryIndex].primaryLightIndex = ( ( x & 3 ) << 6 ) | ( ( y & 3 ) << 4 ) | ( ( z & 3 ) << 2 );
-	CheckGridTraces( &lightGridPoints[entryIndex], origin, thread );
-	return &lightGridPoints[entryIndex];
+	CheckGridTraces( thread, origin, entry );
+	return entry;
 }
 
 /*
@@ -428,7 +427,7 @@ static void GatherIncidentEnergyInSpaceForLightFromDir( const float energy[3], c
 	int dirIndex;
 	float scale;
 
-	for ( dirIndex = 0; dirIndex < ARRAY_COUNT( gridBasis ); dirIndex++ )
+	for ( dirIndex = 0; dirIndex < 8; dirIndex++ )
 	{
 		scale = Vec3Dot( gridBasis[dirIndex], lightFromDir );
 		if ( scale > 0.0f )
@@ -454,7 +453,7 @@ static void GatherIncidentEnergyInSpaceForCoincidentLight( const float color[3],
 GatherLightingForGridPoint
 =============
 */
-static void GatherLightingForGridPoint( int pointIndex, int thread, float lighting[8][3] )
+static void GatherLightingForGridPoint( int thread, int pointIndex, float lighting[8][3] )
 {
 	float origin[3];
 	int traceIndex;
@@ -563,7 +562,7 @@ static unsigned short AssignLightGridColors( const dlightGridColors_t *colors )
 	int totalDiff;
 	int maxDiff;
 
-	AcquireThreadLock( (unsigned int)lightGridColors );
+	AcquireThreadLock( lightGridColors );
 	bestIndex = -1;
 	maxDiffLimit = 8;
 	totalDiffLimit = 96;
@@ -573,7 +572,7 @@ static unsigned short AssignLightGridColors( const dlightGridColors_t *colors )
 			continue;
 		if ( !totalDiff )
 		{
-			ReleaseThreadLock( (unsigned int)lightGridColors );
+			ReleaseThreadLock( lightGridColors );
 			return colorsIndex;
 		}
 		bestIndex = colorsIndex;
@@ -587,7 +586,7 @@ static unsigned short AssignLightGridColors( const dlightGridColors_t *colors )
 		bestIndex = lightGridColorCount++;
 		lightGridColors[bestIndex] = *colors;
 	}
-	ReleaseThreadLock( (unsigned int)lightGridColors );
+	ReleaseThreadLock( lightGridColors );
 	return bestIndex;
 }
 
@@ -596,7 +595,7 @@ static unsigned short AssignLightGridColors( const dlightGridColors_t *colors )
 StoreLightingForDir
 =============
 */
-static unsigned short StoreLightingForDir( const float lighting[8][3] )
+static unsigned short StoreLightingForDir( float, const float lighting[8][3] )
 {
 	float adjusted[8][3];
 	unsigned char rgb[8][3];
@@ -628,8 +627,8 @@ static void ProcessLightGridPoint( int pointIndex, int thread )
 	if ( !entry )
 		return;
 	memset( lighting, 0, sizeof( lighting ) );
-	GatherLightingForGridPoint( pointIndex, thread, lighting );
-	entry->colorsIndex = StoreLightingForDir( lighting );
+	GatherLightingForGridPoint( thread, pointIndex, lighting );
+	entry->colorsIndex = StoreLightingForDir( 1.0f, lighting );
 }
 
 /*
@@ -642,9 +641,9 @@ static int CompareLightGridEntries( const void *a, const void *b )
 	int delta;
 
 	delta = ( (const dlightGridEntry_t *)a )->xyz - ( (const dlightGridEntry_t *)b )->xyz;
-	if ( delta )
-		return delta;
-	return ( (const dlightGridEntry_t *)a )->primaryLightIndex - ( (const dlightGridEntry_t *)b )->primaryLightIndex;
+	if ( !delta )
+		delta = ( (const dlightGridEntry_t *)a )->primaryLightIndex - ( (const dlightGridEntry_t *)b )->primaryLightIndex;
+	return delta;
 }
 
 /*
@@ -684,7 +683,7 @@ void CalculateLightGrid( int threads )
 		return;
 	SetupGridTraceDirections();
 	Vec3Scale( options.skyColor, 2.0f / options.doubleTraces, lightGridGlob.skyColor );
-	lightGridGlob.sampleScale = ( options.bounceFraction + options.bounceFraction ) / options.doubleTraces;
+	lightGridGlob.sampleScale = 2.0f * options.bounceFraction / options.doubleTraces;
 	ForEachQuantum( lightGridGlob.pointCount, ProcessLightGridPoint, threads );
 	qsort( lightGridPoints, lightGridPointCount, sizeof( dlightGridEntry_t ), CompareLightGridEntries );
 }

@@ -6,13 +6,15 @@ cod2rad (Call of Duty 2 tools, 2006) - lit triangles and ray traces against the 
 #ifndef GEOMETRY_H
 #define GEOMETRY_H
 
+#include "threads.h"
+
 #define MAX_MAP_TRIANGLES	0x100000
 
 struct shaderInfo_s;
 
 struct LitTriangle
 {
-	int traceCount[2];
+	int traceCount[MAX_QUANTUM_THREADS];
 	int indices[3];
 	unsigned short modelIndex;
 	unsigned short lightmapIndex;

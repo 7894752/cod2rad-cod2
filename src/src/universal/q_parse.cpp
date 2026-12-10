@@ -74,6 +74,15 @@ static void Com_InitParseInfo( parseInfo_t *pi )
 	pi->backup_text = NULL;
 }
 
+/* Dead-code reconstruction (not original source): C-linkage parser initializer
+   matching CoD2 Xbox semantics using this tool's single parse context and
+   Com_InitParseInfo helper. Tool inclusion and exact spelling are unproved. */
+extern "C" void Com_InitParse( void )
+{
+	Com_InitParseInfo( &g_parse.parseInfo[0] );
+}
+
+#line 71
 /*
 ===================
 Com_BeginParseSession

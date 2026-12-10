@@ -2,7 +2,6 @@
 """Build cod2rad with pinned VC7.1 using only Python's standard library. Never run outputs."""
 from __future__ import annotations
 import argparse
-import contextlib
 import datetime
 import json
 import os
@@ -16,7 +15,7 @@ import uuid
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-from build_support import sha, input_path, record, verify_files, run, normalized_target, owned_link, HIDDEN
+from build_support import sha, input_path, record, verify_files, run, project_tree
 from stamp_meta import apply_policy, metadata_offsets
 
 
@@ -25,59 +24,6 @@ def output_path(path):
     if path == HERE or not path.is_relative_to(HERE):
         raise ValueError('Output directories must be inside ' + str(HERE))
     return path
-
-
-@contextlib.contextmanager
-def project_tree(stage, wine_prefix=None):
-    """Use E:/projects/cod2src, refusing foreign paths and preserving existing project links."""
-    logical_tree = 'E:\\projects\\cod2src'
-    if wine_prefix is not None:
-        devices = wine_prefix / 'dosdevices'
-        if not devices.is_dir():
-            raise ValueError('Use an existing Wine prefix')
-        mapping = devices / 'e:'
-        if not os.path.lexists(mapping):
-            with owned_link(mapping, stage, wine=True):
-                yield stage / 'projects/cod2src', logical_tree, False
-            return
-        drive = mapping.resolve()
-    else:
-        import ctypes
-        mask = ctypes.windll.kernel32.GetLogicalDrives()
-        if not mask & (1 << 4):
-            subprocess.run(['subst.exe', 'E:', str(stage)], check=True, capture_output=True, creationflags=HIDDEN)
-            try:
-                yield Path(logical_tree), logical_tree, False
-            finally:
-                result = subprocess.run(['subst.exe'], check=True, capture_output=True, text=True, creationflags=HIDDEN)
-                target = next((line.split('=>', 1)[1].strip() for line in result.stdout.splitlines()
-                               if line.upper().startswith('E:\\') and '=>' in line), None)
-                if target is None or normalized_target(target) != normalized_target(stage):
-                    raise RuntimeError('E: mapping changed; leaving it untouched')
-                subprocess.run(['subst.exe', 'E:', '/D'], check=True, capture_output=True, creationflags=HIDDEN)
-            return
-        drive = Path('E:/')
-    tree = drive / 'projects/cod2src'
-    if os.path.lexists(tree):
-        try:
-            target = os.readlink(tree)
-        except OSError as error:
-            raise RuntimeError('Refusing existing source path that is not our project junction: ' + str(tree)) from error
-        if tree.resolve() != (ROOT / 'src').resolve():
-            raise RuntimeError('Refusing foreign source junction: ' + str(tree))
-        try:
-            yield tree, logical_tree, True
-        finally:
-            if os.readlink(tree) != target or tree.resolve() != (ROOT / 'src').resolve():
-                raise RuntimeError('Project junction changed; it was left untouched')
-        return
-    parent = drive / 'projects'
-    if parent.is_dir():
-        with owned_link(tree, stage / 'projects/cod2src', wine=wine_prefix is not None):
-            yield tree, logical_tree, False
-    else:
-        with owned_link(parent, stage / 'projects', wine=wine_prefix is not None):
-            yield tree, logical_tree, False
 
 
 def main():
@@ -133,7 +79,7 @@ def main():
         return [*wine, win(input_path(vc7, 'bin/' + name))]
     receipt = dict(cold=True, manifest_sha256=sha(manifest_path), source_hashes=actual,
                    started=datetime.datetime.now().astimezone().isoformat(), compiles=[])
-    with project_tree(stage, prefix) as (tree, logical_tree, reused):
+    with project_tree(stage, ROOT / 'src', prefix) as (tree, logical_tree, reused):
         receipt.update(reused_project_junction=reused, source_tree=logical_tree)
         for index, unit in enumerate(m['translation_units'], 1):
             rel = Path(unit['source']).relative_to('src')

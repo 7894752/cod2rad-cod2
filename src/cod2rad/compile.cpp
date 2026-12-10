@@ -52,7 +52,7 @@ struct RadiositySample
 struct CompileGlobals
 {
 	int compileLightCount;
-	float threadMaxRadiosity[2];
+	float threadMaxRadiosity[MAX_QUANTUM_THREADS];
 	float radiositySampleWeight;
 	RadiositySample *radiositySamples;
 	LightTransportPool *transportPool;
@@ -205,7 +205,7 @@ static LightTransportBlock *AllocLightTransportBlock( void )
 	LightTransportPool *pool;
 	LightTransportBlock *block;
 
-	AcquireThreadLock( (unsigned int)&compileGlob.transportPool );
+	AcquireThreadLock( &compileGlob.transportPool );
 	if ( !compileGlob.transportPoolUsed )
 	{
 		pool = new LightTransportPool;
@@ -218,7 +218,7 @@ static LightTransportBlock *AllocLightTransportBlock( void )
 	block = &compileGlob.transportPool->blocks[compileGlob.transportPoolUsed];
 	if ( ++compileGlob.transportPoolUsed == LIGHT_TRANSPORT_BLOCKS )
 		compileGlob.transportPoolUsed = 0;
-	ReleaseThreadLock( (unsigned int)&compileGlob.transportPool );
+	ReleaseThreadLock( &compileGlob.transportPool );
 	return block;
 }
 
@@ -269,7 +269,7 @@ static void AddLightTransport( LightingSample *fromSample, LightingSample *toSam
 		return;
 
 	vars = fromSample->vars;
-	AcquireThreadLock( (unsigned int)fromSample );
+	AcquireThreadLock( fromSample );
 	for ( block = vars->transports; block; block = block->next )
 	{
 		for ( transportIndex = 0; transportIndex < ARRAY_COUNT( block->transports ); transportIndex++ )
@@ -280,7 +280,7 @@ static void AddLightTransport( LightingSample *fromSample, LightingSample *toSam
 			if ( transport->sample == toSample && transport->radiosityIndex == radiosityIndex )
 			{
 				transport->weight += weight;
-				ReleaseThreadLock( (unsigned int)fromSample );
+				ReleaseThreadLock( fromSample );
 				return;
 			}
 		}
@@ -299,7 +299,7 @@ static void AddLightTransport( LightingSample *fromSample, LightingSample *toSam
 	transport->sample = toSample;
 	transport->radiosityIndex = radiosityIndex;
 	transport->weight = weight;
-	ReleaseThreadLock( (unsigned int)fromSample );
+	ReleaseThreadLock( fromSample );
 }
 
 #line 288
@@ -509,7 +509,7 @@ static void GenerateRadiositySamples( void )
 AddBouncedLight
 =============
 */
-static void AddBouncedLight( LightingSample *sample, const float bouncedLight[3], float weight )
+static void AddBouncedLight( const float bouncedLight[3], float weight, LightingSample *sample )
 {
 	LightingSampleVars *sampleVars;
 	float energy[3];
@@ -522,12 +522,12 @@ static void AddBouncedLight( LightingSample *sample, const float bouncedLight[3]
 	sampleVars = sample->vars;
 	Vec3Scale( bouncedLight, weight, energy );
 
-	AcquireThreadLock( (unsigned int)sample );
+	AcquireThreadLock( sample );
 	Vec3Add( sampleVars->gathered, energy, sampleVars->gathered );
 	Vec3Add( sampleVars->unscattered, energy, sampleVars->unscattered );
 
 	assertVec3NotNaN( sampleVars->unscattered );
-	ReleaseThreadLock( (unsigned int)sample );
+	ReleaseThreadLock( sample );
 }
 
 #line 648
@@ -557,10 +557,10 @@ static void BounceLightFromSample( LightingSample *sourceSample, int thread )
 	sourceSampleVars = sourceSample->vars;
 	assertVec3NotNaN( sourceSampleVars->unscattered );
 
-	AcquireThreadLock( (unsigned int)sourceSample );
+	AcquireThreadLock( sourceSample );
 	Vec3Scale( sourceSampleVars->unscattered, options.bounceFraction, bouncedLight );
 	Vec3Clear( sourceSampleVars->unscattered );
-	ReleaseThreadLock( (unsigned int)sourceSample );
+	ReleaseThreadLock( sourceSample );
 
 	assertVec3NotNaN( bouncedLight );
 	for ( block = sourceSampleVars->transports; block; block = block->next )
@@ -569,7 +569,7 @@ static void BounceLightFromSample( LightingSample *sourceSample, int thread )
 		{
 			if ( !block->transports[transportIndex].sample )
 				break;
-			AddBouncedLight( block->transports[transportIndex].sample, bouncedLight, block->transports[transportIndex].weight );
+			AddBouncedLight( bouncedLight, block->transports[transportIndex].weight, block->transports[transportIndex].sample );
 		}
 	}
 }
@@ -637,24 +637,22 @@ static void AddBouncedLightToLightmap( LightingSample *sample, int thread )
 	float color[3];
 	LightTransportBlock *block;
 	int transportIndex;
-	float weight;
 	float energy[3];
 
-	AcquireThreadLock( (unsigned int)sample );
+	AcquireThreadLock( sample );
 	GetSampleSecondaryColor( sample, color );
-	ReleaseThreadLock( (unsigned int)sample );
+	ReleaseThreadLock( sample );
 	for ( block = sample->vars->transports; block; block = block->next )
 	{
 		for ( transportIndex = 0; transportIndex < ARRAY_COUNT( block->transports ); transportIndex++ )
 		{
 			if ( !block->transports[transportIndex].sample )
 				break;
-			weight = options.bounceFraction * block->transports[transportIndex].weight;
-			Vec3Scale( color, weight, energy );
-			AcquireThreadLock( (unsigned int)block->transports[transportIndex].sample );
+			Vec3Scale( color, options.bounceFraction * block->transports[transportIndex].weight, energy );
+			AcquireThreadLock( block->transports[transportIndex].sample );
 			GatherSurfaceIncidentEnergyForLightFromDir( energy, compileGlob.radiositySamples[block->transports[transportIndex].radiosityIndex].direction,
 														block->transports[transportIndex].sample->vars->incident );
-			ReleaseThreadLock( (unsigned int)block->transports[transportIndex].sample );
+			ReleaseThreadLock( block->transports[transportIndex].sample );
 		}
 	}
 }

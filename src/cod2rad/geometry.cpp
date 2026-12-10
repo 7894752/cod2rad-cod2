@@ -68,7 +68,7 @@ struct GeometryGlobals
 	int vertexCount;
 	float worldSpaceXyz[MAX_MAP_DRAW_VERTS][3];
 	orientation_t modelOrientation[MAX_MAP_MODELS];
-	int traceCount[2];
+	int traceCount[MAX_QUANTUM_THREADS];
 	int triRefCount;
 	int triRefCapacity;
 	LitTriangle **triangleRefs;
@@ -153,7 +153,7 @@ AddSingleTriangle
 =============
 */
 static void AddSingleTriangle( const dtriangleSoup_t *surf, int modelIndex, const orientation_t *orientation, shaderInfo_s *material,
-							   int triangleIndex )
+							   int, int triangleIndex )
 {
 	LitTriangle *triangle;
 	const unsigned short *indices;
@@ -192,7 +192,7 @@ void AddTriangles( const dtriangleSoup_t *surf, int modelIndex, const orientatio
 	material = ShaderInfoForShader( dshaders[surf->material].material );
 	triangleCount = surf->indexCount / 3;
 	for ( triangleIndex = 0; triangleIndex < triangleCount; triangleIndex++ )
-		AddSingleTriangle( surf, modelIndex, orientation, material, triangleIndex );
+		AddSingleTriangle( surf, modelIndex, orientation, material, geoGlob.triangleCount, triangleIndex );
 }
 
 /*
@@ -397,14 +397,12 @@ TraceTriangleIsClear
 */
 static bool TraceTriangleIsClear( TraceWork *work, LitTriangle *triangle )
 {
-	int traceCount;
 	float bary0;
 	float bary1;
 
-	traceCount = geoGlob.traceCount[work->thread];
-	if ( triangle->traceCount[work->thread] == traceCount )
+	if ( triangle->traceCount[work->thread] == geoGlob.traceCount[work->thread] )
 		return true;
-	triangle->traceCount[work->thread] = traceCount;
+	triangle->traceCount[work->thread] = geoGlob.traceCount[work->thread];
 	if ( !IntersectSegmentWithTriangle( triangle->plane, triangle->edgePlanes, work->start, work->end, &bary0, &bary1 ) )
 		return true;
 	if ( !triangle->material->alphaMask )
@@ -424,7 +422,7 @@ static bool TraceTriangleIsClear( TraceWork *work, LitTriangle *triangle )
 TraceLeafTrianglesAreClear
 =============
 */
-static bool TraceLeafTrianglesAreClear( int triangleCount, TraceWork *work, LitTriangle **triangles )
+static bool TraceLeafTrianglesAreClear( TraceWork *work, LitTriangle **triangles, int triangleCount )
 {
 	int triangleIndex;
 
@@ -513,7 +511,7 @@ static bool TraceWalkIsClear_r( int nodeIndex, const float start[3], const float
 			if ( nodeIndex != -1 )
 			{
 				leaf = &geoGlob.bspLeaves[-2 - nodeIndex];
-				return TraceLeafTrianglesAreClear( leaf->triangleCount, work, &geoGlob.triangleRefs[leaf->firstTriangleRef] );
+				return TraceLeafTrianglesAreClear( work, &geoGlob.triangleRefs[leaf->firstTriangleRef], leaf->triangleCount );
 			}
 			return true;
 		}
@@ -550,8 +548,8 @@ void TraceWorld( int thread, const float start[3], const float end[3], TraceOutp
 	output->fraction = 1.0f;
 #line 558
 	work.output = output;
-	geoGlob.traceCount[thread]++;
 	work.thread = thread;
+	geoGlob.traceCount[thread]++;
 	TraceWalk_r( 0, start, end, &work );
 }
 
@@ -567,9 +565,9 @@ bool TraceWorldIsClear( int thread, const float start[3], const float end[3] )
 	Vec3Copy( start, work.start );
 	Vec3Copy( end, work.end );
 	Vec3Sub( work.end, work.start, work.delta );
-	geoGlob.traceCount[thread]++;
-	work.thread = thread;
 	work.output = NULL;
+	work.thread = thread;
+	geoGlob.traceCount[thread]++;
 	return TraceWalkIsClear_r( 0, start, end, &work );
 }
 
@@ -606,9 +604,13 @@ static int ClassifyTriangle( const float plane[4], const LitTriangle *triangle )
 		else if ( dist < -0.001f )
 			back = true;
 	}
+	if ( front && back )
+		return SIDE_CROSS;
 	if ( front )
-		return back ? SIDE_CROSS : SIDE_FRONT;
-	return back ? SIDE_BACK : SIDE_ON;
+		return SIDE_FRONT;
+	if ( back )
+		return SIDE_BACK;
+	return SIDE_ON;
 }
 
 /*
@@ -635,8 +637,12 @@ static int GetTriangleSplitCost( const LitTriangle **triangles, int count, const
 	int triangleIndex;
 
 	memset( sides, 0, sizeof( sides ) );
-	for ( triangleIndex = 0; triangleIndex < count; triangleIndex++ )
+	triangleIndex = 0;
+	while ( triangleIndex < count )
+	{
 		sides[ClassifyTriangle( plane, triangles[triangleIndex] )]++;
+		triangleIndex++;
+	}
 	return GetPartitionCost( sides, count );
 }
 
@@ -777,8 +783,8 @@ static int ChooseAxialSplitPlane( const LitTriangle **triangles, int triCount, f
 			if ( nextMax < countMinMax && geoGlob.triangleMaxs[nextMax] < next )
 				next = geoGlob.triangleMaxs[nextMax];
 
-			sideCount[SIDE_ON] -= oldOn;
 			sideCount[SIDE_FRONT] += oldOn;
+			sideCount[SIDE_ON] -= oldOn;
 			oldOn = 0;
 			while ( nextPlane < countCoplanar && geoGlob.trianglePlanes[nextPlane] == distance )
 			{
@@ -795,7 +801,9 @@ static int ChooseAxialSplitPlane( const LitTriangle **triangles, int triCount, f
 			assert( sideCount[SIDE_BACK] >= 0 );
 			assert( sideCount[SIDE_CROSS] >= 0 );
 			assert( sideCount[SIDE_ON] >= 0 );
-			if ( next - distance < 0.002f || distance - previous < 0.002f )
+			if ( next - distance < 0.002f )
+				continue;
+			if ( distance - previous < 0.002f )
 				continue;
 			balance = abs( sideCount[SIDE_FRONT] - sideCount[SIDE_BACK] );
 			if ( balance > triCount / 2 )
@@ -823,7 +831,7 @@ static int ChooseAxialSplitPlane( const LitTriangle **triangles, int triCount, f
 ChooseBspSplitPlane
 =============
 */
-static bool ChooseBspSplitPlane( const LitTriangle **triangles, float plane[4], int count )
+static bool ChooseBspSplitPlane( const LitTriangle **triangles, int count, float plane[4] )
 {
 	int bestCost;
 	int triangleIndex;
@@ -879,7 +887,7 @@ static int MakeBspLeaf( const LitTriangle **triRefs, int triCount )
 SortTriListOnPlaneSide
 =============
 */
-static int SortTriListOnPlaneSide( const float plane[4], int side, int count, const LitTriangle **triangles )
+static int SortTriListOnPlaneSide( const float plane[4], int side, const LitTriangle **triangles, int count )
 {
 	int triangleIndex;
 	int otherSide;
@@ -923,7 +931,7 @@ static int ExtendBsp_r( int nodeIndex, const LitTriangle **triangles, int count 
 	{
 		nodeIndex = geoGlob.bspNodeCount;
 		node = &geoGlob.bspNodes[nodeIndex];
-		if ( geoGlob.bspNodeCount == MAX_LIGHTING_BSP_NODES || !ChooseBspSplitPlane( triangles, node->plane, count ) )
+		if ( geoGlob.bspNodeCount == MAX_LIGHTING_BSP_NODES || !ChooseBspSplitPlane( triangles, count, node->plane ) )
 			return MakeBspLeaf( triangles, count );
 		node->children[0] = -1;
 		node->children[1] = -1;
@@ -935,7 +943,7 @@ static int ExtendBsp_r( int nodeIndex, const LitTriangle **triangles, int count 
 	}
 	for ( side = 0; side < 2; side++ )
 	{
-		sideCount = SortTriListOnPlaneSide( node->plane, side, count, triangles );
+		sideCount = SortTriListOnPlaneSide( node->plane, side, triangles, count );
 		node->children[side] = ExtendBsp_r( node->children[side], triangles, sideCount );
 	}
 	return nodeIndex;
@@ -1066,11 +1074,11 @@ static void AddAreaToLightingSample( float area, const float centroid[2], const 
 	LightingSubSample subSample;
 
 	triangle = (const LitTriangle *)user;
-	GetLightingSubSample( triangle->lightmapIndex, centroid[0] + centroid[0], centroid[1] + centroid[1], &subSample );
-	AcquireThreadLock( (unsigned int)subSample.sample );
+	GetLightingSubSample( triangle->lightmapIndex, 2.0f * centroid[0], 2.0f * centroid[1], &subSample );
+	AcquireThreadLock( subSample.sample );
 	subSample.sample->areaX2 += area;
 	subSample.sample->subarea[subSample.y][subSample.x] += area;
-	ReleaseThreadLock( (unsigned int)subSample.sample );
+	ReleaseThreadLock( subSample.sample );
 }
 
 /*

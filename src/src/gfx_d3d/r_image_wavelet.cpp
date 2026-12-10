@@ -1611,12 +1611,12 @@ static void Wavelet_AddDeltaToMipmap( unsigned char *pixels, int size, WaveletDe
 	index = 0;
 	if ( decode->channels == decode->bpp )
 	{
-		count = decode->channels * size;
+		size *= decode->channels;
 		do
 		{
 			pixels[index] += Wavelet_DecodeValue( waveletDecodeAlpha, 9, 255, decode );
 			index++;
-		} while ( --count );
+		} while ( --size );
 	}
 	else
 	{
@@ -1695,8 +1695,8 @@ void Wavelet_DecompressLevel( unsigned char *src, unsigned char *dst, WaveletDec
 
 	dstBpp = decode->bpp;
 	stride = w * dstBpp;
-	pixelStride = 2 * dstBpp;
 	alpha0 = dstBpp - 1;
+	pixelStride = 2 * dstBpp;
 	alpha1 = pixelStride - 1;
 	hasDelta = ( decode->value & 1 ) != 0;
 	Wavelet_ConsumeBits( 1, decode );

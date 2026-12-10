@@ -15,6 +15,21 @@ COPYING (GPL version 3 or later, with id Software's additional terms).
 #ifndef Q_ROUND_H
 #define Q_ROUND_H
 
+#ifdef _WIN64
+#include <math.h>
+
+__inline int FloorToInt( float value ) {
+	return (int)floor( value );
+}
+
+__inline int RoundToInt( float value ) {
+	return (int)floor( value + 0.5f );
+}
+
+__inline int CeilToInt( float value ) {
+	return (int)ceil( value );
+}
+#else
 __inline int FloorToInt( float value ) {
 	double bias = 0.49999999906867743;
 	int result;
@@ -47,4 +62,5 @@ __inline int CeilToInt( float value ) {
 	return result;
 }
 
+#endif
 #endif

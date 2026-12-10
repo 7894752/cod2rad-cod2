@@ -1,15 +1,19 @@
 # Evidence
 
-The reconstruction is checked against one binary, the original `cod2rad.exe` (Call of Duty 2 mod tools, linked 2006-01-14,
-401,408 bytes). Everything else below informed names, types, file organization and code shape; it never replaced the byte comparison.
+The reconstruction is checked against two binaries of the Call of Duty 2 mod tools: the original `cod2rad.exe` (32-bit, linked
+2006-01-14, 401,408 bytes) and `cod2rad64.exe` (64-bit, linked 2006-01-13, 533,504 bytes). Everything else below informed names,
+types, file organization and code shape; it never replaced the byte comparison.
 
-## The target itself
+## The targets themselves
 
 - Machine code, relocations, data, imports and the Rich header of `cod2rad.exe`: the compiler (Visual C++ 7.1 13.10.3077, Rich
   product entries), the linker version, the import-library ages and the count of objects per compiler mode.
 - Strings in the binary: assertion texts with expressions, source paths (`\projects\cod2src\...`) and line numbers, command-line
   options, error and progress messages. Assertion strings fix expression spelling and file names; their line numbers are reproduced.
 - The debug directory: PDB path `e:\projects\cod2src\cod2rad\Release\cod2rad.pdb`, which also fixes the original build folder.
+- `cod2rad64.exe`: the same program built by the Visual Studio 2005 Beta 2 AMD64 compiler (14.00.50215.44, Rich header and
+  embedded manifest), its unwind data, the relative source paths in its assertion strings and its PDB path
+  `e:\projects\cod2\bin\cod2rad64.pdb`. Its code shows where the 64-bit build used another revision of the source.
 
 ## Published source
 

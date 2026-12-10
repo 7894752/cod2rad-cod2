@@ -81,6 +81,9 @@ __inline float I_sqrt( float x )
 
 __inline long ftol( float f )
 {
+#ifdef _WIN64
+	return (long)floor( f + 0.5f );
+#else
 	long i;
 	double bias = 1.0 / (1 << 30);
 
@@ -91,6 +94,7 @@ __inline long ftol( float f )
 		fistp i
 	}
 	return i;
+#endif
 }
 
 __inline int FloatAsInt( const float *f )

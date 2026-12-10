@@ -1,0 +1,1143 @@
+{
+ "format_version": 1,
+ "name": "cod2rad64",
+ "original_sha256": "886e11837c69eb7d19fe9a86661f90b132aacbb956f7676a509a0b024c6486f9",
+ "original_size": 533504,
+ "toolchain_files": {
+  "Common7/IDE/msobj80.dll": "76c706c750aef5115fdca71338ee9fa92f1fd50877a46d8513a75607a5b031a3",
+  "Common7/IDE/mspdb80.dll": "ee58f67c1ff35ebbe9de0bbd7dd2b8716dd69d7c5dd53bd2cb376bebdb6d4a24",
+  "Common7/IDE/mspdbcore.dll": "e7d87243237a658993f917e7e39e0fd3fef96a153c5a78f729afa267479d7b5d",
+  "Common7/IDE/mspdbsrv.exe": "45440e26ccc3bd7d760f4a14e4342c5c81548351cc023d3a0cad80fcf829ad1f",
+  "VC/PlatformSDK/Include/BaseTsd.h": "6c562f0fd7b055d9f3dc0b649eebd72b9bacf32f5950d74c2a3841b333a56b39",
+  "VC/PlatformSDK/Include/CGuid.h": "8d50856479fe2fc4d14430b4b3c940487919d391a4312bf298835770e31f7a44",
+  "VC/PlatformSDK/Include/CdErr.h": "bf32afdc975ba03781b01dfc7b3a450787cc213257a3f4b7f53ec168ce07dd7c",
+  "VC/PlatformSDK/Include/CommDlg.h": "b300f3c18917841dd98ef88fe955cfb39f521bbc7e62a35495a8c98827e5084c",
+  "VC/PlatformSDK/Include/Dde.h": "b6cb1b3bdb2e0538f4d632b23fe0cc14b783bf38ef89b19a80407ab98fd201fc",
+  "VC/PlatformSDK/Include/Ddeml.h": "dc22392cdafe53ee531017b58d22075f1ca747b9124c36b88a7f031763fc2c94",
+  "VC/PlatformSDK/Include/Dlgs.h": "5e71a1cf7217ff00f008eed8abef8b63d2308b1afeb4a6274ad55104a17a679d",
+  "VC/PlatformSDK/Include/Guiddef.h": "acfa27cc0b8b66d475f26808a51698ccf6c37c526220b0b97271cf788afe3db2",
+  "VC/PlatformSDK/Include/Imm.h": "73944e2d51e9b69a54bf370bfe1d3294dc57c42beee941f6c229b89fac7547f5",
+  "VC/PlatformSDK/Include/LZExpand.h": "9e14cae95284c4b5cf5272aab41d50b9dfe2d413041815e9aad86dc890a247a6",
+  "VC/PlatformSDK/Include/MMSystem.h": "71688839895a783fc4a6630c314050d7c66f06daf8037ed8bb96e4fe1dda9bc5",
+  "VC/PlatformSDK/Include/Mcx.h": "a01f5381c7d65fc7a0b8945821d2f02ef953814a243e92237bad97b5239921a2",
+  "VC/PlatformSDK/Include/MsXml.h": "1da18ac9ef345d11fe470a799cd3cc263dc514ba18e2b16d6533f735aac5f5b1",
+  "VC/PlatformSDK/Include/Nb30.h": "06ea9809f8ab6c0fc57f89b225b70c1a254310e7c16b8c4ec9626fd718fc543b",
+  "VC/PlatformSDK/Include/OAIdl.h": "04c075e90c84450fc0c6e943aaf152a76fea36d5af84462a98434b0e56f95c88",
+  "VC/PlatformSDK/Include/ObjBase.h": "e390bfc7f085abc508a23169aadc09e1acb1a6d971442579fe5240c04778f2e7",
+  "VC/PlatformSDK/Include/ObjIdl.h": "915288b784d528eb3b19c11e73bbef022705dc3f0db913bd66a5b366e8302d62",
+  "VC/PlatformSDK/Include/Ole2.h": "7118421e3ea038e85fc40c925326e78cde7b3026b493e030a6eca18fc63aa2c0",
+  "VC/PlatformSDK/Include/OleAuto.h": "f800dea906b4c047bcdb1d780cf1c53d6af0592d04e840f388daaca4aa72d6c6",
+  "VC/PlatformSDK/Include/OleIdl.h": "76ebb58b8270f56e1d4146cfe1cedb807fbc3208a546213eb18dac2e4f9223e3",
+  "VC/PlatformSDK/Include/PopPack.h": "829888e896f9400c936d4afb89e070160e2a9626c9ecece624ed3f6943b7868b",
+  "VC/PlatformSDK/Include/PrSht.h": "6a3b0682b449d24bbdad8490048b8efa112be827af895b99a73819652badb559",
+  "VC/PlatformSDK/Include/PropIdl.h": "19412990f854b3b14d922ad25786d06550d0c817530c97aa678ad00ad4738ddc",
+  "VC/PlatformSDK/Include/PshPack1.h": "32f8fb0648db4564c4e0501b2a5b1f1bcac3f89aa808bbd873f327561d184dbb",
+  "VC/PlatformSDK/Include/PshPack2.h": "8c3a4e2bab10c86d007c872ef0196599beb892f793cc3a92bd09866886e72e2c",
+  "VC/PlatformSDK/Include/PshPack4.h": "73595d2f1bdc362ddf962cc9721832960df69dd53221820053d83e9466ed239d",
+  "VC/PlatformSDK/Include/PshPack8.h": "d9195e68f7a9e618533d1dfb5917cde890aa1a4f47c32e3a7ed0dd7b542636ce",
+  "VC/PlatformSDK/Include/Reason.h": "027db7778b5ad72f6e9026c32299ddc3729aa6068576449f6391a29f6e1e80b5",
+  "VC/PlatformSDK/Include/Rpc.h": "fdbe67ded08f81df0a3a4c81aecb091351914a5fba7b43684d391eadcd8cc3a1",
+  "VC/PlatformSDK/Include/RpcAsync.h": "3913bc4f052254618cb5ed406e3194ef7d6618182160bcc8460f2cf5e1039c0e",
+  "VC/PlatformSDK/Include/RpcDce.h": "bbf1d62ed6a7ef55b30566e48e5cffe7a30907f1670846e96473df454757aedd",
+  "VC/PlatformSDK/Include/RpcDceP.h": "24c2543dae6e20fb63278da838ebd9c3b591e4412c0df19f768f2fc29c5077ea",
+  "VC/PlatformSDK/Include/RpcNdr.h": "86f530bb7afc3e5f2bf46c12bd4de4414ef1346c0c4737a43f1b2909fa3bd63b",
+  "VC/PlatformSDK/Include/RpcNsi.h": "0ea9d4546b524a4f220d108d10c041d820f2b6fbc56338cc72d460e04b7af2f5",
+  "VC/PlatformSDK/Include/RpcNsip.h": "081c562c4dcdce78cf4904b30e08baa10364c5c7dace5d8ee005344029fb8f0e",
+  "VC/PlatformSDK/Include/RpcNtErr.h": "777beed6d3eaaa39ee0f9b08fe64093649378ad8a69d93bcf844c1c213a2d28c",
+  "VC/PlatformSDK/Include/ServProv.h": "79782b55d1e192720d80107cdeb92ac74b87f6795d25cf9aacced4f28e4c1545",
+  "VC/PlatformSDK/Include/ShellAPI.h": "6002c261a122b853db9ac98c4b49986e53700d81cfcee600ef28ebd38ea4d1a9",
+  "VC/PlatformSDK/Include/StrAlign.h": "062d5535559c7e33cfc662460cc21939e347c59053e08d3f1532c5431862e6d5",
+  "VC/PlatformSDK/Include/Tvout.h": "0856762e9e868c79bfa6fe6a80c5bf860ea6c45110d327329cdf5a7eb9dd527e",
+  "VC/PlatformSDK/Include/Unknwn.h": "bce563b882f0cb3dfbc65831d272b1a7b63e719320be913f05aad50b03e7660f",
+  "VC/PlatformSDK/Include/UrlMon.h": "3dd5c3543520d8903a789e3e1c51d578ce22c03e72f5397581b12dfa5b87b2f3",
+  "VC/PlatformSDK/Include/WTypes.h": "6838f16717a9b1960bb764a142ae4cdd9dcaf8ae0b81bfe9d7ff580d4f54f0d1",
+  "VC/PlatformSDK/Include/WinBase.h": "55a8dce2a1e3a2ee6176dc3904138d30c01a94fad22fc2f2c4e8128ef471ed67",
+  "VC/PlatformSDK/Include/WinCon.h": "83dfa7a50ae3d554f7974f49b04c5c8c1ff6cd8d35e6f38fdc052478eb389980",
+  "VC/PlatformSDK/Include/WinCrypt.h": "e363452009d9759e8ae39ee8d4ede9265911bbf7beb5967d093053d2b21a0cd1",
+  "VC/PlatformSDK/Include/WinDef.h": "768f576a3cef2411ad6fbdd92655b4851eb9b91785f7573cdb4bd95755e58b6b",
+  "VC/PlatformSDK/Include/WinEFS.h": "693fa7505dcde841bdf30ec6d316e252e2a9320f63410a755826c133701eb14a",
+  "VC/PlatformSDK/Include/WinError.h": "9dabaf16fb85383588d64b733f8556419586fd9f51895780a390d2b1b1cd838f",
+  "VC/PlatformSDK/Include/WinGDI.h": "bc80df3b5bcd18af3d2d05e403ecbe03fc4f149829a2f561bddae79410fd5b26",
+  "VC/PlatformSDK/Include/WinIoCtl.h": "924a57cc1f1bea88b45ee5750c320cd0482a757875bd690c9eccf8f529e8b602",
+  "VC/PlatformSDK/Include/WinNT.h": "6232fc4f90c62941d331912790bf8bb9dfb4335bcedb727237e0b01645dc6852",
+  "VC/PlatformSDK/Include/WinNetWk.h": "43ed2344cde3bd53a00e27484031f0c94ac69617c073072477180e865cb39cb3",
+  "VC/PlatformSDK/Include/WinNls.h": "d8fb5ff4ab0389150336996d18f74ab5a6aa7b0a0191ceda34817bbe04cb5867",
+  "VC/PlatformSDK/Include/WinPerf.h": "5e4cd5db368ed6206edeb88ea751fe93bceec0b74fb33c557ace62d576129a9f",
+  "VC/PlatformSDK/Include/WinReg.h": "2990362fafc920cdc64a30af8ec754697b8efee01d5579ece053e0285aca9bc7",
+  "VC/PlatformSDK/Include/WinSCard.h": "7ffa8d3601e0b497b7154d6c7beeb93154e16da78b98cf7691658faac9573f5e",
+  "VC/PlatformSDK/Include/WinSmCrd.h": "d76aa6f2bec67a388de742be4cfe37e97d8955694bc4d39fb9dfd15a77fcbff1",
+  "VC/PlatformSDK/Include/WinSock.h": "20c03a2620b1f3d551cc1cb65d88259a3bdb9444d07336fce093e0846197dfaf",
+  "VC/PlatformSDK/Include/WinSpool.h": "701d8e26dda5f4bea36aaa8cf78d2618c873c3edfa64313fbeabf38268f66fe8",
+  "VC/PlatformSDK/Include/WinSvc.h": "3828058f500e55d3987837ffd354ccb1d50055429724b856fda33e899ca96e87",
+  "VC/PlatformSDK/Include/WinUser.h": "07b946251108b727f9cbebfb9c05acb7993c210bbc5170619e399f4a41583187",
+  "VC/PlatformSDK/Include/WinVer.h": "84a92e855a28e35204bb14c16ba92fe15b6cf1299fa01028376d23be0208c538",
+  "VC/PlatformSDK/Include/Windows.h": "c5ae461b1a3cbee914eec883ef55bd7dfd3eb287a8f178c0ed71eb3d1b1fb6f1",
+  "VC/PlatformSDK/Include/specstrings.h": "7edca15b2f71a3b0c5b132ef1b483e7b9f0d0065743ea48da1b348b8f4fab75a",
+  "VC/PlatformSDK/Lib/AMD64/gdi32.lib": "6be6abe627be28b2b5e667f9592d3152a519de590c351e3acec9bbf4746bb44e",
+  "VC/PlatformSDK/Lib/AMD64/kernel32.lib": "1ccda1430eb1b20a55583937ad056837cbc64b3a07bb73961b1031cf286a8e16",
+  "VC/PlatformSDK/Lib/AMD64/user32.lib": "c3690c6840d2d4fb95f17dc1599ed9028b9d9d76c5773cc74658659f2b3280f9",
+  "VC/PlatformSDK/Lib/AMD64/winmm.lib": "2ca42f03a0d9ba09dc79723a130b5c5e4df3f547867810c3bba18cbab6ac8524",
+  "VC/bin/amd64/1033/clui.dll": "abcdced1b4513fef7e2c7f2904d68bc3f804dfce6a42952ce5257a9fcba52396",
+  "VC/bin/amd64/Microsoft.VC80.CRT/Microsoft.VC80.CRT.manifest": "6e98f764f99e5a93723b83440f0054f833e6743f03456256601012f386b5be07",
+  "VC/bin/amd64/Microsoft.VC80.CRT/msvcm80.dll": "b1e18e8b792caa6e34a1de4fe6fae4c1303c9ac9df47fcade7417ee6b7b934e4",
+  "VC/bin/amd64/Microsoft.VC80.CRT/msvcp80.dll": "9e69da0cb61e55c1946a727dfd1f13379754d84362b13991a99a2fc045d9e577",
+  "VC/bin/amd64/Microsoft.VC80.CRT/msvcr80.dll": "1453d6662fab11a027117ba53aa501c0a26f93316ccc3c97720fcf74b4013a25",
+  "VC/bin/amd64/c1.dll": "f9b6fdfcbb196c5071908d21f04ff125dcd69eb1e86584bea28327e6a6fd9e17",
+  "VC/bin/amd64/c1xx.dll": "29d19a5a1ec4fdf01f7435702bfd9be8097dc6e64ee2e086b05cd966957930d8",
+  "VC/bin/amd64/c2.dll": "8951518982c628230fb47dd1b2885b4c2f7664b560b2c49a04f48bf4ca595bf1",
+  "VC/bin/amd64/cl.exe": "104693c16690d77503f13c37dc5a284f250e67195a7513a97d9374ae1272b5d7",
+  "VC/bin/mt.exe": "b7ecda46632b28085f7e40f78c97d86118d6e42607647e6fb746e75759ca37cb",
+  "VC/bin/x86_amd64/1033/linkui.dll": "53bc8f1afe16e83027f6c7a40d74d4000300575f48db8606af9b8d6ab1a238ed",
+  "VC/bin/x86_amd64/Microsoft.VC80.CRT/Microsoft.VC80.CRT.manifest": "6e47b710841a9c82907df9331c1aa3123f4bbdc645f3785ccbe49968fa1b295a",
+  "VC/bin/x86_amd64/Microsoft.VC80.CRT/msvcm80.dll": "6eeb188a6c64a16dd6972ed10a3759be6d68addab175bcb041b24def65567098",
+  "VC/bin/x86_amd64/Microsoft.VC80.CRT/msvcp80.dll": "9ec27a9931617911651c4de5718026b2fddfcc9b69db66d10874b2eba0a54fc5",
+  "VC/bin/x86_amd64/Microsoft.VC80.CRT/msvcr80.dll": "045fd28d3d8f75fe950bdbe9f791e4246cc94176679f641da0f55e492ba52ab9",
+  "VC/bin/x86_amd64/link.exe": "ba16f7c0e55341f8fdd9ddae7c6317ad3d06db281210435e3f4ddae52affcc96",
+  "VC/bin/x86_amd64/msobj80.dll": "76c706c750aef5115fdca71338ee9fa92f1fd50877a46d8513a75607a5b031a3",
+  "VC/bin/x86_amd64/mspdb80.dll": "ee58f67c1ff35ebbe9de0bbd7dd2b8716dd69d7c5dd53bd2cb376bebdb6d4a24",
+  "VC/bin/x86_amd64/mspdbsrv.exe": "45440e26ccc3bd7d760f4a14e4342c5c81548351cc023d3a0cad80fcf829ad1f",
+  "VC/include/crtdbg.h": "54a52a7ad73844c10a1d8722a5817fc30b434b26b8eafbe133bf9a0d74f8a70a",
+  "VC/include/crtdefs.h": "5ad0638052b05b28d64da40a505e8d4d9559fd5887ac089b6e23236e4154fc05",
+  "VC/include/crtwrn.h": "6ccf960f2e6d694ac904f3194677247dd04ac1d29c684536e45d7f28a8d2c74f",
+  "VC/include/ctype.h": "2411e9f6947949cd0a1611f9e2e95e92d593959e78e3444df9c89064a915c155",
+  "VC/include/direct.h": "51e76b78599c3d7fb847da8c8c8fb90da2f8d3c6215d80b95dbc78afa81aa6df",
+  "VC/include/errno.h": "42b443f8e2b707b898d86cbbccd3d7e0685e8ef1a70162a3fa700a07ac5ccfb2",
+  "VC/include/excpt.h": "06dfb2880bbfd207d2cb3043e88e5c031e0f972b2d4b67c2ba4c63070b250e7a",
+  "VC/include/float.h": "4306ea1cab68bf292014a1ecb523f9929336677b37d639d578b032362c0a37c3",
+  "VC/include/io.h": "bd2e41592715feb5388401b9b0b9afdeecd050dc7ea7ffe6781d7c104e97f756",
+  "VC/include/limits.h": "6426283174e8a71ef1f770c3996588a651dd417f86c2dd378d53678cabd52c82",
+  "VC/include/malloc.h": "ad1025f245e6a14f5f47f9682bc08761d6cc7962044c732c8abfbd78a2c83909",
+  "VC/include/math.h": "13aee73eed15798a549ff8fe3e32240d781d543686360df95f71b44ca46dfeb7",
+  "VC/include/sal.h": "045ef65be024657e403bd3d4b33fc99b6e48036cb9bfae259444d4391d7b99b0",
+  "VC/include/stdarg.h": "3298c40a86b9592a21c86173e6955dbc643a538b72a4569a51d59d53b0ecb39f",
+  "VC/include/stddef.h": "0a13f74f97de7a1396e354f79e165e9f1b747b5e8ae627d89acdbad418b4d0b0",
+  "VC/include/stdio.h": "f043c4d2979449407a06a00328e931778ce45b35ef692648a36ae7ca6f781777",
+  "VC/include/stdlib.h": "b1f33b191dd434da784c4c1e5dc543ec7da5c3bff29100e0bed54ea77914413c",
+  "VC/include/string.h": "4938293d3999c69f0c727459361ecae9bd0b2d729420e99ecb013323d94eea32",
+  "VC/include/swprintf.inl": "03f6848397abb5aba5355015b87698073672d9381fad7aa7917ede5a4353b3f5",
+  "VC/include/time.h": "7447b5820aca3efee632e3dad49a59cdcc10cc9e62b093a953eae92c321c13dd",
+  "VC/include/time.inl": "0f98b46f649f4ece47934b70bcfe871c3dd2994c91afb083024c87add08bb368",
+  "VC/include/vadefs.h": "aae1adc7f057aa349aafd6e78388f3065516cacd3ab1e1adb175d5f269d2b8a2",
+  "VC/include/wtime.inl": "4be4fa6b7531a938b4ca936fdb8149e2388878251f6b87a568f445e6eccd8762",
+  "VC/lib/amd64/libcmt.lib": "025440216794ac8fea9dc7d09e3f26388a44fb966f16a5e0e12cc489d464acb1",
+  "VC/lib/amd64/libcpmt.lib": "183f209c9e17eab2068bb465ddc2ed2f9b2614ff40f9a3bcaeb1d69c06473ed2",
+  "VC/lib/amd64/oldnames.lib": "9c52d26917c9c1a22ca4a8615b21a94f9a29b9e8842faaa07f5943d63b4bea3b"
+ },
+ "compile_flag_sets": {
+  "cpp_g7": [
+   "/nologo",
+   "/c",
+   "/O2",
+   "/Ob2",
+   "/GF",
+   "/Gy",
+   "/MT",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_CONSOLE",
+   "/GS",
+   "/EHsc",
+   "/Zi"
+  ],
+  "c_g7_no_debug": [
+   "/nologo",
+   "/c",
+   "/O2",
+   "/Ob2",
+   "/GF",
+   "/Gy",
+   "/MT",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_CONSOLE",
+   "/GS"
+  ],
+  "c_g7": [
+   "/nologo",
+   "/c",
+   "/O2",
+   "/Ob2",
+   "/GF",
+   "/Gy",
+   "/MT",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_CONSOLE",
+   "/GS",
+   "/Zi"
+  ],
+  "zlib_g7": [
+   "/nologo",
+   "/c",
+   "/O2",
+   "/Ob2",
+   "/GF",
+   "/Gy",
+   "/MT",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_CONSOLE",
+   "/GS",
+   "/Zi"
+  ]
+ },
+ "compile_directory": "cod2rad",
+ "include_order": [
+  "{tree}/{tu_dir}",
+  "{tree}",
+  "{vs8}/VC/include",
+  "{vs8}/VC/PlatformSDK/Include",
+  "e:\\projects\\cod2src\\src\\universal"
+ ],
+ "translation_units": [
+  {
+   "source": "src/cod2map/aabbtree.cpp",
+   "obj": "cod2map_aabbtree.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\cod2map\\aabbtree.cpp"
+  },
+  {
+   "source": "src/common/bspfile.c",
+   "obj": "common_bspfile.obj",
+   "flags": "c_g7_no_debug",
+   "compile_path": "..\\common\\bspfile.c"
+  },
+  {
+   "source": "src/libs/cmdlib/cmdlib.cpp",
+   "obj": "libs_cmdlib_cmdlib.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\libs\\cmdlib\\cmdlib.cpp"
+  },
+  {
+   "source": "src/libs/cmdlib/cmdlib_fs.cpp",
+   "obj": "libs_cmdlib_cmdlib_fs.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\libs\\cmdlib\\cmdlib_fs.cpp"
+  },
+  {
+   "source": "src/cod2rad/cmdline.cpp",
+   "obj": "cod2rad_cmdline.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\cmdline.cpp"
+  },
+  {
+   "source": "src/cod2rad/cod2rad.cpp",
+   "obj": "cod2rad_cod2rad.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\cod2rad.cpp"
+  },
+  {
+   "source": "src/common/collvec.cpp",
+   "obj": "common_collvec.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\common\\collvec.cpp"
+  },
+  {
+   "source": "src/cod2rad/compile.cpp",
+   "obj": "cod2rad_compile.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\compile.cpp"
+  },
+  {
+   "source": "src/cod2rad/geometry.cpp",
+   "obj": "cod2rad_geometry.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\geometry.cpp"
+  },
+  {
+   "source": "src/cod2rad/gfx_imports.cpp",
+   "obj": "cod2rad_gfx_imports.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\gfx_imports.cpp"
+  },
+  {
+   "source": "src/cod2rad/groundlight.cpp",
+   "obj": "cod2rad_groundlight.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\groundlight.cpp"
+  },
+  {
+   "source": "src/cod2rad/harmonics.cpp",
+   "obj": "cod2rad_harmonics.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\harmonics.cpp"
+  },
+  {
+   "source": "src/cod2rad/lightgrid.cpp",
+   "obj": "cod2rad_lightgrid.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\lightgrid.cpp"
+  },
+  {
+   "source": "src/cod2rad/lighting.cpp",
+   "obj": "cod2rad_lighting.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\lighting.cpp"
+  },
+  {
+   "source": "src/cod2rad/lightmap_bleed.cpp",
+   "obj": "cod2rad_lightmap_bleed.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\lightmap_bleed.cpp"
+  },
+  {
+   "source": "src/src/universal/linearmapping.cpp",
+   "obj": "src_universal_linearmapping.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\universal\\linearmapping.cpp"
+  },
+  {
+   "source": "src/cod2rad/mapio.cpp",
+   "obj": "cod2rad_mapio.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\mapio.cpp"
+  },
+  {
+   "source": "src/cod2map/materials.cpp",
+   "obj": "cod2map_materials.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\cod2map\\materials.cpp"
+  },
+  {
+   "source": "src/cod2rad/modelcollision.cpp",
+   "obj": "cod2rad_modelcollision.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\modelcollision.cpp"
+  },
+  {
+   "source": "src/cod2rad/pointlights.cpp",
+   "obj": "cod2rad_pointlights.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\pointlights.cpp"
+  },
+  {
+   "source": "src/cod2rad/poly2d.cpp",
+   "obj": "cod2rad_poly2d.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\poly2d.cpp"
+  },
+  {
+   "source": "src/cod2rad/polyfile.cpp",
+   "obj": "cod2rad_polyfile.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\polyfile.cpp"
+  },
+  {
+   "source": "src/cod2rad/print.cpp",
+   "obj": "cod2rad_print.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\print.cpp"
+  },
+  {
+   "source": "src/common/targetplatform.cpp",
+   "obj": "common_targetplatform.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\common\\targetplatform.cpp"
+  },
+  {
+   "source": "src/cod2rad/threads.cpp",
+   "obj": "cod2rad_threads.obj",
+   "flags": "cpp_g7",
+   "compile_path": ".\\threads.cpp"
+  },
+  {
+   "source": "src/common/mutex.c",
+   "obj": "common_mutex.obj",
+   "flags": "c_g7",
+   "compile_path": "..\\common\\mutex.c"
+  },
+  {
+   "source": "src/src/qcommon/cm_tracebox.cpp",
+   "obj": "src_qcommon_cm_tracebox.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\qcommon\\cm_tracebox.cpp"
+  },
+  {
+   "source": "src/src/xanim/dobj.cpp",
+   "obj": "src_xanim_dobj.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\xanim\\dobj.cpp"
+  },
+  {
+   "source": "src/src/gfx_d3d/r_xsurface_load_obj.cpp",
+   "obj": "src_gfx_d3d_r_xsurface_load_obj.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\gfx_d3d\\r_xsurface_load_obj.cpp"
+  },
+  {
+   "source": "src/src/script/scr_memorytree.cpp",
+   "obj": "src_script_scr_memorytree.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\script\\scr_memorytree.cpp"
+  },
+  {
+   "source": "src/src/script/scr_stringlist.cpp",
+   "obj": "src_script_scr_stringlist.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\script\\scr_stringlist.cpp"
+  },
+  {
+   "source": "src/src/xanim/xmodel.cpp",
+   "obj": "src_xanim_xmodel.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\xanim\\xmodel.cpp"
+  },
+  {
+   "source": "src/src/xanim/xmodel_load_obj.cpp",
+   "obj": "src_xanim_xmodel_load_obj.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\xanim\\xmodel_load_obj.cpp"
+  },
+  {
+   "source": "src/src/xanim/xmodel_utils.cpp",
+   "obj": "src_xanim_xmodel_utils.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\xanim\\xmodel_utils.cpp"
+  },
+  {
+   "source": "src/src/universal/assertive.cpp",
+   "obj": "src_universal_assertive.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\universal\\assertive.cpp"
+  },
+  {
+   "source": "src/src/universal/com_files.cpp",
+   "obj": "src_universal_com_files.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\universal\\com_files.cpp"
+  },
+  {
+   "source": "src/src/universal/com_math.cpp",
+   "obj": "src_universal_com_math.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\universal\\com_math.cpp"
+  },
+  {
+   "source": "src/common/threads.c",
+   "obj": "common_threads.obj",
+   "flags": "c_g7",
+   "compile_path": "..\\common\\threads.c"
+  },
+  {
+   "source": "src/src/universal/com_memory.cpp",
+   "obj": "src_universal_com_memory.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\universal\\com_memory.cpp"
+  },
+  {
+   "source": "src/src/universal/com_shared.cpp",
+   "obj": "src_universal_com_shared.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\universal\\com_shared.cpp"
+  },
+  {
+   "source": "src/src/universal/dvar.cpp",
+   "obj": "src_universal_dvar.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\universal\\dvar.cpp"
+  },
+  {
+   "source": "src/src/universal/q_parse.cpp",
+   "obj": "src_universal_q_parse.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\universal\\q_parse.cpp"
+  },
+  {
+   "source": "src/src/universal/q_shared.cpp",
+   "obj": "src_universal_q_shared.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\universal\\q_shared.cpp"
+  },
+  {
+   "source": "src/src/win32/win_shared.cpp",
+   "obj": "src_win32_win_shared.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\win32\\win_shared.cpp"
+  },
+  {
+   "source": "src/libs/zlib/adler32.c",
+   "obj": "libs_zlib_adler32.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\adler32.c"
+  },
+  {
+   "source": "src/libs/zlib/compress.c",
+   "obj": "libs_zlib_compress.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\compress.c"
+  },
+  {
+   "source": "src/libs/zlib/uncompr.c",
+   "obj": "libs_zlib_uncompr.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\uncompr.c"
+  },
+  {
+   "source": "src/libs/zlib/deflate.c",
+   "obj": "libs_zlib_deflate.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\deflate.c"
+  },
+  {
+   "source": "src/libs/zlib/infblock.c",
+   "obj": "libs_zlib_infblock.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\infblock.c"
+  },
+  {
+   "source": "src/libs/zlib/infcodes.c",
+   "obj": "libs_zlib_infcodes.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\infcodes.c"
+  },
+  {
+   "source": "src/libs/zlib/inffast.c",
+   "obj": "libs_zlib_inffast.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\inffast.c"
+  },
+  {
+   "source": "src/libs/zlib/inflate.c",
+   "obj": "libs_zlib_inflate.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\inflate.c"
+  },
+  {
+   "source": "src/libs/zlib/inftrees.c",
+   "obj": "libs_zlib_inftrees.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\inftrees.c"
+  },
+  {
+   "source": "src/libs/zlib/infutil.c",
+   "obj": "libs_zlib_infutil.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\infutil.c"
+  },
+  {
+   "source": "src/libs/zlib/trees.c",
+   "obj": "libs_zlib_trees.obj",
+   "flags": "zlib_g7",
+   "compile_path": "..\\libs\\zlib\\trees.c"
+  },
+  {
+   "source": "src/libs/zlib/unzip.c",
+   "obj": "libs_zlib_unzip.obj",
+   "flags": "c_g7",
+   "compile_path": "..\\libs\\zlib\\unzip.c"
+  },
+  {
+   "source": "src/libs/zlib/zutil.c",
+   "obj": "libs_zlib_zutil.obj",
+   "flags": "c_g7",
+   "compile_path": "..\\libs\\zlib\\zutil.c"
+  },
+  {
+   "source": "src/src/gfx_d3d/r_image_wavelet.cpp",
+   "obj": "src_gfx_d3d_r_image_wavelet.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\gfx_d3d\\r_image_wavelet.cpp"
+  },
+  {
+   "source": "src/src/gfx_d3d/r_imagedecode.cpp",
+   "obj": "src_gfx_d3d_r_imagedecode.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\gfx_d3d\\r_imagedecode.cpp"
+  },
+  {
+   "source": "src/src/gfx_d3d/r_light_load_obj.cpp",
+   "obj": "src_gfx_d3d_r_light_load_obj.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\gfx_d3d\\r_light_load_obj.cpp"
+  },
+  {
+   "source": "src/src/gfx_d3d/r_xsurface.cpp",
+   "obj": "src_gfx_d3d_r_xsurface.obj",
+   "flags": "cpp_g7",
+   "compile_path": "..\\src\\gfx_d3d\\r_xsurface.cpp"
+  }
+ ],
+ "link_order": [
+  "cod2map_aabbtree.obj",
+  "common_bspfile.obj",
+  "libs_cmdlib_cmdlib.obj",
+  "cod2rad_cmdline.obj",
+  "cod2rad_cod2rad.obj",
+  "common_collvec.obj",
+  "cod2rad_compile.obj",
+  "cod2rad_geometry.obj",
+  "cod2rad_gfx_imports.obj",
+  "cod2rad_groundlight.obj",
+  "cod2rad_harmonics.obj",
+  "cod2rad_lightgrid.obj",
+  "cod2rad_lighting.obj",
+  "cod2rad_lightmap_bleed.obj",
+  "src_universal_linearmapping.obj",
+  "cod2rad_mapio.obj",
+  "cod2map_materials.obj",
+  "cod2rad_modelcollision.obj",
+  "cod2rad_pointlights.obj",
+  "cod2rad_poly2d.obj",
+  "cod2rad_polyfile.obj",
+  "cod2rad_print.obj",
+  "common_targetplatform.obj",
+  "cod2rad_threads.obj",
+  "common_mutex.obj",
+  "common_threads.obj",
+  "src_qcommon_cm_tracebox.obj",
+  "src_xanim_dobj.obj",
+  "src_gfx_d3d_r_xsurface_load_obj.obj",
+  "src_script_scr_memorytree.obj",
+  "src_script_scr_stringlist.obj",
+  "src_xanim_xmodel.obj",
+  "src_xanim_xmodel_load_obj.obj",
+  "src_xanim_xmodel_utils.obj",
+  "src_universal_assertive.obj",
+  "src_universal_com_files.obj",
+  "src_universal_com_math.obj",
+  "src_universal_com_memory.obj",
+  "src_universal_com_shared.obj",
+  "src_universal_dvar.obj",
+  "src_universal_q_parse.obj",
+  "src_universal_q_shared.obj",
+  "src_win32_win_shared.obj",
+  "libs_zlib_adler32.obj",
+  "libs_zlib_compress.obj",
+  "libs_zlib_uncompr.obj",
+  "libs_zlib_deflate.obj",
+  "libs_zlib_infblock.obj",
+  "libs_zlib_infcodes.obj",
+  "libs_zlib_inffast.obj",
+  "libs_zlib_inflate.obj",
+  "libs_zlib_inftrees.obj",
+  "libs_zlib_infutil.obj",
+  "libs_zlib_trees.obj",
+  "libs_zlib_unzip.obj",
+  "libs_zlib_zutil.obj",
+  "src_gfx_d3d_r_image_wavelet.obj",
+  "src_gfx_d3d_r_imagedecode.obj",
+  "src_gfx_d3d_r_light_load_obj.obj",
+  "src_gfx_d3d_r_xsurface.obj",
+  "libs_cmdlib_cmdlib_fs.obj"
+ ],
+ "link_flags": [
+  "/NOLOGO",
+  "/SUBSYSTEM:CONSOLE,5.02",
+  "/MACHINE:AMD64",
+  "/BASE:0x400000",
+  "/FIXED",
+  "/INCREMENTAL:NO",
+  "/DEBUG",
+  "/OPT:REF",
+  "/OPT:ICF",
+  "/LARGEADDRESSAWARE",
+  "/MAPINFO:EXPORTS",
+  "/MANIFEST",
+  "/PDBALTPATH:e:\\projects\\cod2\\bin\\cod2rad64.pdb"
+ ],
+ "library_dirs": [
+  "{vs8}/VC/PlatformSDK/Lib/AMD64",
+  "{vs8}/VC/lib/amd64"
+ ],
+ "libraries": [
+  "winmm.lib",
+  "kernel32.lib",
+  "user32.lib",
+  "gdi32.lib"
+ ],
+ "linker": {
+  "original_sha256": "ba16f7c0e55341f8fdd9ddae7c6317ad3d06db281210435e3f4ddae52affcc96",
+  "patched_sha256": "dced96034d627b8e5d8f5a0e5d238710669c8207c24ddbcb750e55b29a57dc40",
+  "support_files": [
+   "VC/bin/x86_amd64/mspdb80.dll",
+   "VC/bin/x86_amd64/msobj80.dll",
+   "VC/bin/x86_amd64/mspdbsrv.exe",
+   "VC/bin/x86_amd64/1033/linkui.dll",
+   "VC/bin/x86_amd64/Microsoft.VC80.CRT/Microsoft.VC80.CRT.manifest",
+   "VC/bin/x86_amd64/Microsoft.VC80.CRT/msvcm80.dll",
+   "VC/bin/x86_amd64/Microsoft.VC80.CRT/msvcp80.dll",
+   "VC/bin/x86_amd64/Microsoft.VC80.CRT/msvcr80.dll"
+  ],
+  "pools": [
+   19529728,
+   23724032,
+   27918336,
+   32112640,
+   39714816,
+   43909120,
+   48103424
+  ],
+  "text_swaps": [
+   {
+    "slot": 22,
+    "old": 28001316,
+    "new": 27919524
+   },
+   {
+    "slot": 23,
+    "old": 27919524,
+    "new": 28001316
+   },
+   {
+    "slot": 166,
+    "old": 28837476,
+    "new": 28836580
+   },
+   {
+    "slot": 167,
+    "old": 28836580,
+    "new": 28837476
+   },
+   {
+    "slot": 205,
+    "old": 27956516,
+    "new": 28102244
+   },
+   {
+    "slot": 206,
+    "old": 28102244,
+    "new": 27956516
+   }
+  ],
+  "xdata_swaps": [
+   {
+    "slot": 0,
+    "old": 28644900,
+    "new": 28805860
+   },
+   {
+    "slot": 28,
+    "old": 28805860,
+    "new": 28644900
+   },
+   {
+    "slot": 39,
+    "old": 28803044,
+    "new": 28534692
+   },
+   {
+    "slot": 41,
+    "old": 28534692,
+    "new": 28803044
+   },
+   {
+    "slot": 42,
+    "old": 28060132,
+    "new": 28307748
+   },
+   {
+    "slot": 43,
+    "old": 28307748,
+    "new": 28060132
+   },
+   {
+    "slot": 52,
+    "old": 27967012,
+    "new": 28258404
+   },
+   {
+    "slot": 74,
+    "old": 28258404,
+    "new": 27967012
+   },
+   {
+    "slot": 96,
+    "old": 28847588,
+    "new": 28631332
+   },
+   {
+    "slot": 97,
+    "old": 28631332,
+    "new": 28847588
+   },
+   {
+    "slot": 102,
+    "old": 28065316,
+    "new": 28050724
+   },
+   {
+    "slot": 103,
+    "old": 28050724,
+    "new": 28065316
+   },
+   {
+    "slot": 117,
+    "old": 28941604,
+    "new": 28069796
+   },
+   {
+    "slot": 119,
+    "old": 28069796,
+    "new": 28941604
+   },
+   {
+    "slot": 128,
+    "old": 28174564,
+    "new": 27962404
+   },
+   {
+    "slot": 131,
+    "old": 27962404,
+    "new": 28174564
+   },
+   {
+    "slot": 137,
+    "old": 27943524,
+    "new": 28103524
+   },
+   {
+    "slot": 139,
+    "old": 28103524,
+    "new": 27943524
+   },
+   {
+    "slot": 142,
+    "old": 28482852,
+    "new": 28391844
+   },
+   {
+    "slot": 143,
+    "old": 28391844,
+    "new": 28482852
+   },
+   {
+    "slot": 144,
+    "old": 28686500,
+    "new": 28644452
+   },
+   {
+    "slot": 158,
+    "old": 28644452,
+    "new": 28686500
+   },
+   {
+    "slot": 165,
+    "old": 28176740,
+    "new": 28040036
+   },
+   {
+    "slot": 182,
+    "old": 28040036,
+    "new": 28176740
+   },
+   {
+    "slot": 188,
+    "old": 28791652,
+    "new": 28751460
+   },
+   {
+    "slot": 189,
+    "old": 28751460,
+    "new": 28791652
+   },
+   {
+    "slot": 197,
+    "old": 28706404,
+    "new": 28537828
+   },
+   {
+    "slot": 204,
+    "old": 28537828,
+    "new": 28706404
+   },
+   {
+    "slot": 263,
+    "old": 27955620,
+    "new": 28653092
+   },
+   {
+    "slot": 265,
+    "old": 28653092,
+    "new": 27955620
+   },
+   {
+    "slot": 271,
+    "old": 28866852,
+    "new": 28745252
+   },
+   {
+    "slot": 274,
+    "old": 28745252,
+    "new": 28866852
+   },
+   {
+    "slot": 276,
+    "old": 28059492,
+    "new": 28110564
+   },
+   {
+    "slot": 277,
+    "old": 28110564,
+    "new": 28059492
+   },
+   {
+    "slot": 289,
+    "old": 28331364,
+    "new": 28744484
+   },
+   {
+    "slot": 290,
+    "old": 28744484,
+    "new": 28331364
+   },
+   {
+    "slot": 300,
+    "old": 28493412,
+    "new": 28704612
+   },
+   {
+    "slot": 301,
+    "old": 28704612,
+    "new": 28493412
+   },
+   {
+    "slot": 306,
+    "old": 28511204,
+    "new": 28664356
+   },
+   {
+    "slot": 307,
+    "old": 28664356,
+    "new": 28511204
+   },
+   {
+    "slot": 321,
+    "old": 28048292,
+    "new": 28048996
+   },
+   {
+    "slot": 322,
+    "old": 28048996,
+    "new": 28048292
+   },
+   {
+    "slot": 372,
+    "old": 28292324,
+    "new": 27997540
+   },
+   {
+    "slot": 373,
+    "old": 27997540,
+    "new": 28292324
+   },
+   {
+    "slot": 386,
+    "old": 27929572,
+    "new": 28326820
+   },
+   {
+    "slot": 387,
+    "old": 28326820,
+    "new": 27929572
+   },
+   {
+    "slot": 395,
+    "old": 28733412,
+    "new": 28215524
+   },
+   {
+    "slot": 400,
+    "old": 28215524,
+    "new": 28733412
+   },
+   {
+    "slot": 408,
+    "old": 28466852,
+    "new": 28595748
+   },
+   {
+    "slot": 409,
+    "old": 28595748,
+    "new": 28466852
+   },
+   {
+    "slot": 441,
+    "old": 27927908,
+    "new": 27926180
+   },
+   {
+    "slot": 442,
+    "old": 27926180,
+    "new": 27927908
+   },
+   {
+    "slot": 537,
+    "old": 28217956,
+    "new": 28140580
+   },
+   {
+    "slot": 538,
+    "old": 28140580,
+    "new": 28217956
+   },
+   {
+    "slot": 771,
+    "old": 28931108,
+    "new": 28930596
+   },
+   {
+    "slot": 772,
+    "old": 28930596,
+    "new": 28931108
+   },
+   {
+    "slot": 1063,
+    "old": 28762724,
+    "new": 28762980
+   },
+   {
+    "slot": 1064,
+    "old": 28762980,
+    "new": 28762724
+   },
+   {
+    "slot": 1356,
+    "old": 28471588,
+    "new": 28471844
+   },
+   {
+    "slot": 1357,
+    "old": 28471844,
+    "new": 28471588
+   }
+  ]
+ },
+ "metadata": {
+  "timestamp": 1137194601,
+  "rsds_guid_hex": "1d12d0c5cfc7f547918606cf00191242",
+  "rsds_age": 9,
+  "checksum": true
+ },
+ "source_files": {
+  "src/cod2map/aabbtree.cpp": "9c0c1a37cebc4a8e1b47f62a8ed4ae3e5c7cccbb49cfa9cad0ebbb1056185fec",
+  "src/cod2map/aabbtree.h": "cc44ad5ea25132845eab43aed6bd1a0738baaf459c2abf5226319f7788036259",
+  "src/cod2map/materials.cpp": "bf99e9c63be7da5c70b09494cba521fbd5a0382e1087c3e361b169c9070896cb",
+  "src/cod2map/mesh.h": "300c51f6ad15f4bfb3d9cce7cfba83b247b26bc86859e1360473d42cc11d3594",
+  "src/cod2map/plane_remap.h": "7b27a077663cec5196e3348b9067a3eeac2bc0e13fb5a82b77a583a08046f437",
+  "src/cod2map/qbsp.h": "37f5f1ecde669f84638c70b7f8bbdcb3febaeeee355b7bdffec955c471b185c9",
+  "src/cod2map/shaders.h": "6ef1778a0a80fac21263a768e2b0fe1455a9d4088f046803f5edc7dfdb48b621",
+  "src/cod2map/terrain_surface.h": "8a7d02e84b9fc2ad42224de11c40736baae1a556517bdedb2f34a82b255d1370",
+  "src/cod2map/tris.h": "751374cf87e9aaf3c5fe0f6d8054d259a4c542203c62a4e243530fb3ab724ba1",
+  "src/cod2map/tristrip.h": "429396bce55d6851bc6f72983df5d657ae265d60901e5c65fbbf1580ca97bd07",
+  "src/cod2map/vis.h": "6ee1854fda9b2c1047d405fc458e4b45289f4d4734875c5a5c419a2c9ac6de63",
+  "src/cod2rad/cmdline.cpp": "22f6fc33031ae69914bb42e6690ec298f507f795acf9569ad32a2bc2e03a479e",
+  "src/cod2rad/cmdline.h": "00e7e817ab356618c2f475c6a4ef01b499b8a93ca308a4c3c548c3f3a12abe5c",
+  "src/cod2rad/cod2rad.cpp": "3186458392178bde7fb8832356eb4dcc0c5f658dddb279bb408a432b31372783",
+  "src/cod2rad/compile.cpp": "1830443568e805761f108f4b9eef6a6e09a64d3e381f1f45c803dc273534b5c4",
+  "src/cod2rad/geometry.cpp": "a505351ccfc328f025c6eda2511252d770d1c9165fc081b7f5e19348a71b55f6",
+  "src/cod2rad/geometry.h": "e11743232398123432921adb2a6fddaa9589b37501ae9c93d2bc0ba2b7d8ff97",
+  "src/cod2rad/gfx_imports.cpp": "46873c2d7dee6056881cfa480c948a146aea76845fca8c18280e00d94d7caae3",
+  "src/cod2rad/groundlight.cpp": "37fc04812bdfa96e31eaa13fe714f1e839ad4490f2cb5d030965a20e2f72bb65",
+  "src/cod2rad/harmonics.cpp": "5fb12e88aa0f6852b662012c6bba639867dd66695614615e9dfd9976b06e6b3e",
+  "src/cod2rad/lightgrid.cpp": "f18ca4327153e90ac4a3ca45f94fed2fa2212f70481843e42477e989ca257027",
+  "src/cod2rad/lighting.cpp": "4d7f6100e3d4607b5ec385645a678954bb24b29cc73bda58cccd5d1ef5e5bed8",
+  "src/cod2rad/lighting.h": "929cbadc103d42c0efe37ff0b6067cad701059c64cd68077658c3ae27a508161",
+  "src/cod2rad/lightmap_bleed.cpp": "7abb895471700dc6ea0e6e5c198aabb24f715366d592cd2ad5cc7b09c17a63df",
+  "src/cod2rad/mapio.cpp": "86c581018e18a87a4594c6e27659e385fed1e885cd9f6e1dab942df73de5e81e",
+  "src/cod2rad/modelcollision.cpp": "40903a47944ed8357825caa05e732e9ee3445536ce3080481baeed6d8ac11b58",
+  "src/cod2rad/pointlights.cpp": "8387be877c17115ff086108fb2b653c7e9afefbc8bf35d5f2331afc262c1a2fd",
+  "src/cod2rad/pointlights.h": "b9b0d426ac11c5381c04b48b7601c4299969f932becc8712b935bda6c5fdb2be",
+  "src/cod2rad/poly2d.cpp": "1c28f9a656cfded650683b5b8e48b4a3883134639ecf403d4c66841c699b9621",
+  "src/cod2rad/poly2d.h": "7d6b34f4506c60021119f6825730375e9ba01b4badc00f5391bc1743abbdde90",
+  "src/cod2rad/polyfile.cpp": "a5ebcc79320fe61e38b2d0d70a41d878172438795994a6f95de46faf947bf88f",
+  "src/cod2rad/print.cpp": "73b823c9a78315ec4f7f7e74c487077381c16c09e1fd96da3dfbaa7d738c0cfc",
+  "src/cod2rad/threads.cpp": "aabc106ae3498b74d94eb517a809bb17cd45602d75b2fde1af0d0898836ed61d",
+  "src/cod2rad/threads.h": "73d3b28cfd46587e4a0ebba4f089dea75530f51a3d8ec57d5493579e93b1e1d5",
+  "src/common/bspfile.c": "be66aae532a57c003ae4ebe707e7318fefd7b236da69ec1cc226e53341069383",
+  "src/common/bspfile.h": "4eccf1e9c814578c1d7d38e99fb8237d4f6ae23950cd4ed1d32a8e0149c349e0",
+  "src/common/cmdlib.h": "16f5aab8823b8612ec42a84cc787301e6764b97b2a84da77f600a5551ab2c372",
+  "src/common/cmdlib_path.h": "99e3bf897f85b92cbab7ac6aa51d712cfce0f5c51bc12d02a8c89ce38fbf8c87",
+  "src/common/collvec.cpp": "1002e2351ca7951c60abee6f3cedb88937ce1b6c573b3cc2eb5f10eaf552d568",
+  "src/common/imagelib.h": "a0a5ffecb598f9b0fce87dfefbdcc592895caeee4b7f8957d1b2948811d15d06",
+  "src/common/mathlib.h": "f97358d2298d139cf47276c4d4a7321c41142c5c5c1b3e0176052b0bd1781172",
+  "src/common/mutex.c": "12212016797db99bf2c4d7cdc8002775126025df234d499be2376914c8d32a54",
+  "src/common/mutex.h": "a2c60fd13c54ab8bac287762c450114eaa2fb5b9637d753db8bc116bdbf216cb",
+  "src/common/polylib.h": "b47a99d63f67daad9679dcd18bf6bc199b7a44ab6633635cc3189e684237961f",
+  "src/common/q_round.h": "ddeeb1823b39bbce8fe83edf30e057b64984f2d523075e48c6008647677a8c81",
+  "src/common/q_shared.h": "eacc22da781d676cfdedd16e607d2659034af882734462bb37b7aa7837111d5f",
+  "src/common/q_shared_vectors.h": "8d97f307c306e97e864c7399ecd6c244afd2bb8bf1a4e3a9299687e9f729691b",
+  "src/common/scriplib.h": "2438064759088d4bed405328b42f41891c22cc5a4c88133a824a1a2836be638f",
+  "src/common/targetplatform.cpp": "ac83fb642be1ed2dd27c201bfd138e926492fb8f93eb27ffcc21a01fc85e67da",
+  "src/common/targetplatform.h": "3ed8eab656834bea6455e416b1032bdddbb1bc0312014aa16f2423a8c46c85e9",
+  "src/common/texturevecs.h": "fffcb236fe804b7601ba17c6073c75d3adcee55651a56c611a79f5da6ff89d1c",
+  "src/common/threads.c": "2b08ac5e59cbd708d58ef61b3ea4e81c38025ba8d1eaceb922707d9e1d4b729f",
+  "src/common/threads.h": "61516a5646130c7d26f66e421ae15b168e04d2fe9c65e205e15f8e832f31b20b",
+  "src/libs/cmdlib/cmdlib.cpp": "da23110115bb3c369f22dae794bc29b099f32274c708d75e0796d317c180ad10",
+  "src/libs/cmdlib/cmdlib.h": "2630c468dcb8e26c58cdd6c16244b3dbf396686d525cc162d1486c1f7736f86c",
+  "src/libs/cmdlib/cmdlib_fs.cpp": "f547f889563164871be24b399b9cf334fafcd0ff9b603b2e30e11f7ad29bc4ee",
+  "src/libs/zlib/adler32.c": "7a921ef4c444aa3f49c312b39499e17bf12b25856ca5a904ea768037016ab337",
+  "src/libs/zlib/compress.c": "33dc3e2ae63b27e605a741eff245a9f01358a77593bae6c46502ccbff2f968a3",
+  "src/libs/zlib/deflate.c": "24de2ffce0907d7692fc6eb5abcc200e9781a8eca24d8db9289f709fcdf5e3be",
+  "src/libs/zlib/deflate.h": "094cdbd9e851140334099f46a2047b9ee722dcc3f2cf3c0b32e4b56dd5cab823",
+  "src/libs/zlib/infblock.c": "1cfa0a18cca9ac6f8d201eb4f86ca8bc910cf6ad9a7a62c631163de484d504fb",
+  "src/libs/zlib/infblock.h": "8e2b864ee159b0e8bc6ca7a9ac71369b3dc06588ea0d6c2b9e8b2d2248ef8004",
+  "src/libs/zlib/infcodes.c": "7ebbd3e6886e3835a20187634b0c2a82031a09e6a102b8da5282b956c8244f74",
+  "src/libs/zlib/infcodes.h": "3ad3955f7d76a2a1f1255c18f0992386cf152b5c4e11159f539267fc0b70a6ab",
+  "src/libs/zlib/inffast.c": "5820860f1fb119c0acb8a65ee31115cccbdcaca342feb1e37e00b98b0c462ced",
+  "src/libs/zlib/inffast.h": "d446d816a4416c849c7e706c583f2f6500ebaa7840d60f4ce2d81a05363e5a35",
+  "src/libs/zlib/inffixed.h": "2a28f6ec7a9042b31ee2f214aff62a8ae9ab079a584e278a8e7e0f156b329d9e",
+  "src/libs/zlib/inflate.c": "ae643f81db42e3664ac56050146dc90212aba4f450aadcb8ed54908b494887d4",
+  "src/libs/zlib/inftrees.c": "43ac236f9a64e933ec06e5bde627e9bb2bda553f6db4b605ecff6862347cbf84",
+  "src/libs/zlib/inftrees.h": "52e1dac5dbd3fa922273adea9dae6c6b8c74acc58e1254f6af0bd47691ec36af",
+  "src/libs/zlib/infutil.c": "2eff9ccdaca4150aaa0a7b9870b269f1c1898dcf05b0ae5da280c29d0f2b50d2",
+  "src/libs/zlib/infutil.h": "e235b2fae8e43eb084c8cccd765a1ea8ebceb9cbfe2f6c3852c1cc4caed340ee",
+  "src/libs/zlib/trees.c": "41ea406e6be0b4f9d92c1877e89093868f5f25a723688880cd05cda1b5107f1f",
+  "src/libs/zlib/trees.h": "81579041310716219bbbf7c98849d91f5aeabdd7eadb1f8e9d7e2aa57724b58b",
+  "src/libs/zlib/uncompr.c": "31d19ae0f3284924d97d770525c0f2b9e5d4384f0d3ef90aa56a618a1fe7b565",
+  "src/libs/zlib/unzip.c": "2a7ae6f218be5027bdbf2062db3586c5fd48cd2dd9a0c68569c97c3a301bcd51",
+  "src/libs/zlib/unzip_layout.h": "5e040902549e18f0c6addbbf9ab20f2b5eaddb1a0fe650aae7ef3dbfb93b71a7",
+  "src/libs/zlib/zconf.h": "7f991f3b845b18fe68520af54f800c2e2756c26be419b42b46e59b57c492e56a",
+  "src/libs/zlib/zlib.h": "7388aeb8cc550dcbc158fd43dc90ee900f5fc6a3d055ceaf4c83aa441e6d387f",
+  "src/libs/zlib/zutil.c": "795ff07b62cde4a00ee5dd6d414e6efba32ee82d7c924645afa57bf22bd84e47",
+  "src/libs/zlib/zutil.h": "07a2a41547262b9894db1ad591e724e61f1aa44075bb00538a621a09ef4633ff",
+  "src/src/gfx_d3d/r_image_load_obj.h": "303633e788a9f237ea64d82cd09b28680708048d48de1a5514a421b01e412d7b",
+  "src/src/gfx_d3d/r_image_wavelet.cpp": "9dd5cf4926c6ac970d4953f6951cb74e16d8670a8a5d16be6c8ab44db726662e",
+  "src/src/gfx_d3d/r_image_wavelet.h": "a4989bd9e57586e92f8e8da706c6b6ab7790362d0646d283f9dfe4537a23e848",
+  "src/src/gfx_d3d/r_imagedecode.cpp": "e8d60ee1faf2486c0846854e5ce9fd3e2310b2d8801d40d8886edd83b20b34db",
+  "src/src/gfx_d3d/r_light_load_obj.cpp": "235538b3f7460616af6dc6fe488ee7d620136598319ea65eba38697f856a4d1f",
+  "src/src/gfx_d3d/r_xsurface.cpp": "68956297ff757081553ef03291f9df9bdea2dcc6f38402ee3a33eb288fb5ecca",
+  "src/src/gfx_d3d/r_xsurface.h": "998d1bc9b9e0a2d05691b4f3cab952dfd57a23cb2756612ee1b286f8b1f87193",
+  "src/src/gfx_d3d/r_xsurface_load_obj.cpp": "257882460f0b9e9dd03157ebda470f76d2d8a76349c467ee59b7cf43f97b47ae",
+  "src/src/qcommon/cm_tracebox.cpp": "fff513ac6749f9403da1233f6f5549aa8f7712db4abb4a1ba81fada2830bc8fb",
+  "src/src/qcommon/cm_tracebox.h": "71b055ff965ec0e2d04f09ba01587e151090d89d4d4565a5ce4d98a3adde2836",
+  "src/src/qcommon/qfiles.h": "23af5cdc419bdf9aa7d91faab9f070e8c59f92048ec3cb8544a577636c67c1b3",
+  "src/src/qcommon/unzip_layout.h": "4ce106968c0e22d402a6f1e07502e671ae5263f6658252d751e2792ee4034af1",
+  "src/src/script/scr_memorytree.cpp": "dbe45fd9a0e8a4eaea793171d794b29a6a805d6b447d4843d12403727f51fca0",
+  "src/src/script/scr_memorytree.h": "2d87cb7b2a6739cff8b7e6a46ae7743ebb38040e9b4ed3a8d06a614bd3f929dc",
+  "src/src/script/scr_stringlist.cpp": "98d0a0d635f9d38e8a7c0808d9155e119bf0686e80f765e23982aae0c25d23d5",
+  "src/src/universal/assertive.cpp": "deef609e89e76d9e3d6c115bd8f629e8d521768943436f436c47e27b83d0fd99",
+  "src/src/universal/assertive.h": "cf8424387208fcc3bf1b4fd175b2964ea7ad3580b0157ef2422b1c027266f817",
+  "src/src/universal/com_files.cpp": "1e37a8ac37562aea017348d827624242d74bca851a828400abcb3d2125b21c1e",
+  "src/src/universal/com_math.cpp": "46ebdadd74128088617567377585ed80c104938044c642be8091d245ed07aad6",
+  "src/src/universal/com_math.h": "0f65f9f177945c3e118e9123a815a48dd9eb4e50aad93c6da40245c795c31f47",
+  "src/src/universal/com_memory.cpp": "6c8ed7599eecb6c7a97a5a77498706eb15057e94ef46448a7555c887c6ce786b",
+  "src/src/universal/com_memory.h": "abca55e2f67b6d2ffcaae1f86c572109416a16110bd8c556aa200280ff21a66b",
+  "src/src/universal/com_shared.cpp": "358f11b04543b05bbd727f1c208b89932715798e32061e744be7cbb9ae3d73f1",
+  "src/src/universal/com_vector.h": "16b8a3834f244cd7804e0a3bf57e392d6f7ab468e16fd64ee78ec1ee24cf915a",
+  "src/src/universal/consumedata.h": "193ef4b85a9e1060a135755dc9248fce3091882df55a43debac522b8406cb515",
+  "src/src/universal/cvar.h": "29fc5cc0b914c95525de4d2d5cbf3f68217c8f450deac0dd69eb4f332ee167db",
+  "src/src/universal/cvar_vm.h": "18f25daa6f9be01243a68719de18fc36b21a91541daafb893653a9bf2a378ef6",
+  "src/src/universal/dvar.cpp": "e009325f31633e21524b5d8e92b081207549653f9ecd9707fc2ceeb643661fe9",
+  "src/src/universal/dvar.h": "ebff4b1df3d0a2f1dac370341831f0d6a76b9fb2a0aa7f6612f030c04efef2d8",
+  "src/src/universal/linearmapping.cpp": "29d13009a8a6aaf5c36dff737bc523ef782e2826ac5a816b5dfce8d9c554b718",
+  "src/src/universal/linearmapping.h": "256980f9841ed672aef77dbcf737fe3a1fe8285f90199512cdc437f514aae239",
+  "src/src/universal/q_math.h": "cfc6999be61c246cb0368c1baa581642d98f5676b7369331a0b580bde76ee97a",
+  "src/src/universal/q_parse.cpp": "874f2edc6ab017b7f92fb955cffc6f2b3179b49a3d289a864f892b5d96f2f37b",
+  "src/src/universal/q_parse.h": "2b0639ee14111adb091c91057269a157e9d561d1a5cace2b4375809ae971ba9f",
+  "src/src/universal/q_shared.cpp": "aa72d4444ca67664f3ff2a7b7ae946df7d90a097f5bea8a8ae2b8a5e7755351e",
+  "src/src/universal/surfaceflags.h": "8a3c242041be402475c9c4f0dfc0fe0837c9c42a20bb9aea57abd65d795f5687",
+  "src/src/universal/tangentspace.h": "37a1dbbe9edf38ab3b5cfa1b91eba0229c4706696b52fd02b2e65b34343bc9f7",
+  "src/src/win32/win_shared.cpp": "da13e2adf53ba9d020e0e029841b41e40beef258f5222ad6556e122df2097050",
+  "src/src/xanim/dobj.cpp": "e49ca60db495f2dc835913b7db79428866bb031baa94e8f0be3d44fdaee0dd01",
+  "src/src/xanim/dobj.h": "ac0c8872c6686252f50ad06af0c5664c8f82bb1a8937e8bba1c0076330839ced",
+  "src/src/xanim/xanim_public.h": "84036220baefa3bd0cfd5292a803ce854f159c35e738a80dbee2fd2d7a20cf49",
+  "src/src/xanim/xmodel.cpp": "49565b0a3f4fc956472f2b18e0ddc232dd323b7cdc98ffc5407ac7f9ae3f96ef",
+  "src/src/xanim/xmodel.h": "8d5c14774f78cf55e157bb82b249c27b06e60ef949f938517f1bd9a4e5ea565b",
+  "src/src/xanim/xmodel_load_obj.cpp": "9dffb79cc91f59d163aa771fb3d53c38e4dca315b5e26137e72c3ab80f8f7418",
+  "src/src/xanim/xmodel_utils.cpp": "a2349b6fb7cc545650b82dbc221270f4823287e86a51ad674b23baca15c59636"
+ },
+ "revision_patch": {
+  "file": "build/x64_revision.patch",
+  "sha256": "89fa864f00122630116f83a8f97eab64b5287d0e247e8405fa1f534e7619142a"
+ }
+}

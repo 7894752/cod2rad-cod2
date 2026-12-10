@@ -21,7 +21,7 @@ R_GetLightDefImage
 static const byte *R_GetLightDefImage( const byte *data, GfxRawImage *image )
 {
 	const char *name;
-	unsigned int length;
+	int length;
 
 	name = (const char *)data + 1;
 	length = strlen( name );
@@ -29,7 +29,7 @@ static const byte *R_GetLightDefImage( const byte *data, GfxRawImage *image )
 		Image_GetRawPixels( name, image );
 	else
 		memset( image, 0, sizeof( *image ) );
-	return (const byte *)name + length + 1;
+	return (const byte *)&name[length + 1];
 }
 
 #line 94

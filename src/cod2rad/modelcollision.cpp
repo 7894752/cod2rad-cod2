@@ -49,7 +49,7 @@ struct ModelCollisionMesh
 struct ModelCollision
 {
 	const ModelCollisionMesh *mesh;
-	int unused[2];
+	void *unused[2];
 	float origin[3];
 	float inverseAxis[3][3];
 	float mins[3];
@@ -84,24 +84,22 @@ void CollVec_ComputeTrianglePlanes( const float *p0, const float *p1, const floa
 InitModelCollisionTree_r
 =============
 */
-static void InitModelCollisionTree_r( unsigned int index, const float mins[2], const float maxs[2] )
+static void InitModelCollisionTree_r( int index, const float mins[2], const float maxs[2] )
 {
 	float splitBounds[2];
 	int axis;
 	float distance;
-	float *other;
 
-	if ( index > MODEL_COLLISION_TREE_NODES - 1 )
+	if ( index > ARRAY_COUNT( modelCollisionGlob.nodes ) )
 		return;
 	axis = maxs[0] - mins[0] < maxs[1] - mins[1];
 	distance = ( mins[axis] + maxs[axis] ) * 0.5f;
 	modelCollisionGlob.nodes[index].axis = axis;
 	modelCollisionGlob.nodes[index].distance = distance;
 	splitBounds[axis] = distance;
-	other = &splitBounds[1 - axis];
-	*other = maxs[1 - axis];
+	splitBounds[1 - axis] = maxs[1 - axis];
 	InitModelCollisionTree_r( 2 * index + 1, mins, splitBounds );
-	*other = mins[1 - axis];
+	splitBounds[1 - axis] = mins[1 - axis];
 	InitModelCollisionTree_r( 2 * index + 2, splitBounds, maxs );
 }
 
@@ -232,7 +230,8 @@ const ModelCollisionMesh *BuildStaticModelCollisionMesh( const XModel *model )
 {
 	ModelCollisionMesh *mesh;
 	DObjModel_s dobjModel;
-	__declspec(align(16)) DObj_s obj;
+	__declspec(align(16)) char objBuf[sizeof( DObj_s )];
+	DObj_s *obj;
 	__declspec(align(16)) char skelBuf[sizeof( DSkel ) - sizeof( DObjAnimMat ) + sizeof( DObjAnimMat ) * DOBJ_MAX_PARTS];
 	int partBits[DOBJ_MAX_PART_BITS];
 	char lods[DOBJ_MAX_SUBMODELS];
@@ -262,28 +261,29 @@ const ModelCollisionMesh *BuildStaticModelCollisionMesh( const XModel *model )
 	modelCollisionGlob.meshes = mesh;
 	if ( XModelBad( model ) )
 		return mesh;
-	triCount = 0;
+	obj = (DObj_s *)objBuf;
 	dobjModel.model = (XModel *)model;
 	dobjModel.boneName = NULL;
 	dobjModel.ignoreCollision = 0;
-	DObjCreate( &dobjModel, 1, NULL, (char *)&obj, 0 );
-	DObjCreateSkel( &obj, skelBuf, 0 );
+	DObjCreate( &dobjModel, 1, NULL, objBuf, 0 );
+	DObjCreateSkel( obj, skelBuf, 0 );
 	memset( partBits, 0xff, sizeof( partBits ) );
-	DObjCalcAnim( &obj, partBits );
-	DObjCalcSkel( &obj, partBits );
+	DObjCalcAnim( obj, partBits );
+	DObjCalcSkel( obj, partBits );
 	memset( lods, 0, sizeof( lods ) );
-	surfCount = DObjGetSurfaces( &obj, surfaces, partBits, lods );
-	DObjGetSkelMatrices( &obj, partBits, boneMats );
+	surfCount = DObjGetSurfaces( obj, surfaces, partBits, lods );
+	DObjGetSkelMatrices( obj, partBits, boneMats );
+	triCount = 0;
 	for ( surfIndex = 0; surfIndex < surfCount; surfIndex++ )
 	{
-		materialName = DObjGetSurfaceName( &obj, surfaces[surfIndex].modelIndex, surfaces[surfIndex].surfaceIndex,
+		materialName = DObjGetSurfaceName( obj, surfaces[surfIndex].modelIndex, surfaces[surfIndex].surfaceIndex,
 																		 lods[surfaces[surfIndex].modelIndex] );
 		materials[surfIndex] = ShaderInfoForShader( materialName );
 		if ( !( materials[surfIndex]->contents & ( CONTENTS_SOLID | CONTENTS_FOLIAGE | CONTENTS_CLIPSHOT ) )
 			|| ( materials[surfIndex]->surfaceFlags & SURF_NOCASTSHADOW ) )
 			materials[surfIndex] = NULL;
 		else
-			triCount += XSurfaceGetNumTris( DObjGetSurface( &obj, surfaces[surfIndex].modelIndex, surfaces[surfIndex].surfaceIndex,
+			triCount += XSurfaceGetNumTris( DObjGetSurface( obj, surfaces[surfIndex].modelIndex, surfaces[surfIndex].surfaceIndex,
 															lods[surfaces[surfIndex].modelIndex] ) );
 	}
 	if ( !triCount )
@@ -300,7 +300,7 @@ const ModelCollisionMesh *BuildStaticModelCollisionMesh( const XModel *model )
 	{
 		if ( !materials[surfIndex] )
 			continue;
-		surface = DObjGetSurface( &obj, surfaces[surfIndex].modelIndex, surfaces[surfIndex].surfaceIndex, lods[surfaces[surfIndex].modelIndex] );
+		surface = DObjGetSurface( obj, surfaces[surfIndex].modelIndex, surfaces[surfIndex].surfaceIndex, lods[surfaces[surfIndex].modelIndex] );
 		XSurfaceGetTris( surface, indices, 0 );
 		XSurfaceGetVerts( surface, boneMats, positions[0], texcoords[0], NULL );
 		surfTriCount = XSurfaceGetNumTris( surface );
@@ -329,10 +329,10 @@ static const ModelCollisionMesh *FindStaticModelCollisionMesh( const XModel *mod
 	for ( mesh = modelCollisionGlob.meshes; mesh; mesh = mesh->next )
 	{
 		if ( mesh->model == model )
-			return mesh->tree ? mesh : NULL;
+			return !mesh->tree ? NULL : mesh;
 	}
 	mesh = BuildStaticModelCollisionMesh( model );
-	return mesh->tree ? mesh : NULL;
+	return !mesh->tree ? NULL : mesh;
 }
 
 #line 333
@@ -453,7 +453,7 @@ static bool TraceModelList( const ModelCollision *models, const TraceExtents *ex
 TraceStaticModels_r
 =============
 */
-static bool TraceStaticModels_r( unsigned int index, const float start[3], const float end[3] )
+static bool TraceStaticModels_r( int index, const float start[3], const float end[3] )
 {
 	TraceExtents extents;
 	const ModelCollisionPartition *node;
@@ -472,28 +472,33 @@ static bool TraceStaticModels_r( unsigned int index, const float start[3], const
 			return false;
 		if ( TraceModelList( node->models, &extents ) )
 			return true;
-		if ( 2 * index + 2 >= MODEL_COLLISION_TREE_NODES - 1 )
+		if ( (unsigned int)( 2 * index + 2 ) >= MODEL_COLLISION_TREE_NODES - 1 )
 			return false;
 		if ( start[node->axis] <= node->distance && end[node->axis] <= node->distance )
+		{
 			index = 2 * index + 1;
-		else if ( start[node->axis] >= node->distance && end[node->axis] >= node->distance )
+			continue;
+		}
+		if ( start[node->axis] >= node->distance && end[node->axis] >= node->distance )
+		{
 			index = 2 * index + 2;
-		else
-			break;
-	}
-	sanityCheck( end[node->axis] - start[node->axis] != 0 );
-	fraction = ( node->distance - start[node->axis] ) / ( end[node->axis] - start[node->axis] );
-	Vec3Lerp( start, end, fraction, middle );
-	middle[node->axis] = node->distance;
-	if ( start[node->axis] < node->distance )
-	{
-		if ( TraceStaticModels_r( 2 * index + 1, start, middle ) )
+			continue;
+		}
+#line 485
+		sanityCheck( end[node->axis] - start[node->axis] != 0 );
+		fraction = ( node->distance - start[node->axis] ) / ( end[node->axis] - start[node->axis] );
+		Vec3Lerp( start, end, fraction, middle );
+		middle[node->axis] = node->distance;
+		if ( start[node->axis] < node->distance )
+		{
+			if ( TraceStaticModels_r( 2 * index + 1, start, middle ) )
+				return true;
+			return TraceStaticModels_r( 2 * index + 2, middle, end );
+		}
+		if ( TraceStaticModels_r( 2 * index + 2, start, middle ) )
 			return true;
-		return TraceStaticModels_r( 2 * index + 2, middle, end );
+		return TraceStaticModels_r( 2 * index + 1, middle, end );
 	}
-	if ( TraceStaticModels_r( 2 * index + 2, start, middle ) )
-		return true;
-	return TraceStaticModels_r( 2 * index + 1, middle, end );
 }
 
 /*

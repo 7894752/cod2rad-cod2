@@ -21,15 +21,12 @@ extern "C" void *Z_MallocInternal( int size );
 extern "C" void Z_FreeInternal( void *ptr );
 #define MAX_FOUND_FILES     0x1000
 
-static const char fileSearchPattern[] = "%s\\*";
-
-
 /* Dead-code reconstruction (not original source).
    Verbatim Q3 win32/win_shared.c:41-54. Original CoD2 Mac win_shared.cpp
    line 24 sys_timeBase and line 25 Sys_Milliseconds verify this family;
    initialized is a local static and sys_curtime is automatic.
    Tool-build membership is a measured reconstruction hypothesis. */
-#line 24 "\\projects\\cod2src\\src\\win32\\win_shared.cpp"
+#line 24
 int			sys_timeBase;
 int Sys_Milliseconds (void)
 {
@@ -45,7 +42,7 @@ int Sys_Milliseconds (void)
 	return sys_curtime;
 }
 
-#line 19 "\\projects\\cod2src\\src\\win32\\win_shared.cpp"
+#line 19
 /*
 ==============
 Sys_Mkdir
@@ -115,6 +112,31 @@ const char *Sys_DefaultInstallPath( void )
 	return exePath;
 }
 
+/* Dead-code reconstruction (not original source): optional Windows directory
+   query returning a full filename. Identity and membership are unproven. */
+bool Sys_FindFirstFileInDirectory( const char *directory, char *filename, int filenameSize )
+{
+	struct _finddata_t info;
+	intptr_t handle;
+	char search[MAX_OSPATH];
+
+	Com_sprintf( search, sizeof( search ), "%s\\*", directory );
+	handle = _findfirst( search, &info );
+	if ( handle == -1 )
+		return false;
+	do
+	{
+		if ( !( info.attrib & _A_SUBDIR ) )
+		{
+			Com_sprintf( filename, filenameSize, "%s\\%s", directory, info.name );
+			_findclose( handle );
+			return true;
+		}
+	} while ( _findnext( handle, &info ) != -1 );
+	_findclose( handle );
+	return false;
+}
+
 /*
 =============
 Sys_ListFilteredFiles
@@ -134,7 +156,7 @@ void Sys_ListFilteredFiles( const char *basedir, char *subdirs,
 	if ( strlen( subdirs ) ) {
 		Com_sprintf( search, sizeof( search ), "%s\\%s\\*", basedir, subdirs );
 	} else {
-		Com_sprintf( search, sizeof( search ), fileSearchPattern, basedir );
+		Com_sprintf( search, sizeof( search ), "%s\\*", basedir );
 	}
 
 	findhandle = _findfirst( search, &findinfo );
@@ -233,7 +255,7 @@ char **Sys_ListFiles( const char *directory, const char *extension,
 	if ( *extension ) {
 		Com_sprintf( search, sizeof( search ), "%s\\*.%s", directory, extension );
 	} else {
-		Com_sprintf( search, sizeof( search ), fileSearchPattern, directory );
+		Com_sprintf( search, sizeof( search ), "%s\\*", directory );
 	}
 
 	nfiles = 0;
@@ -311,7 +333,7 @@ int Sys_DirectoryHasContents( const char *path ) {
 	long findhandle;
 	char search[MAX_OSPATH];
 
-	Com_sprintf( search, sizeof( search ), fileSearchPattern, path );
+	Com_sprintf( search, sizeof( search ), "%s\\*", path );
 	findhandle = _findfirst( search, &findinfo );
 	if ( findhandle == -1 ) {
 		return 0;

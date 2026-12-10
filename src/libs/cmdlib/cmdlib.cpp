@@ -163,7 +163,7 @@ FILE *SafeOpenRead (const char *filename)
 
 void SafeRead (FILE *f, void *buffer, int count)
 {
-	int		countRead;
+	size_t	countRead;
 
 	assertWithInt( count > 0, count );
 	countRead = fread (buffer, 1, count, f);
@@ -174,7 +174,7 @@ void SafeRead (FILE *f, void *buffer, int count)
 
 void SafeWrite (FILE *f, const void *buffer, int count)
 {
-	int		countWritten;
+	size_t	countWritten;
 
 	assertWithInt( count >= 0, count );
 	countWritten = fwrite (buffer, 1, count, f);
@@ -560,8 +560,9 @@ void SetQdirFromPath( const char *path )
 	if ( !gameDirStart || gameDirStart == temp )
 		Error( "There should be two folders below '%s' in a proper install\n", BASEDIRNAME );
 
-	memcpy( qdir, temp, gameDirStart - temp );
-	qdir[gameDirStart - temp] = 0;
+	len = gameDirStart - temp;
+	memcpy( qdir, temp, len );
+	qdir[len] = 0;
 
 	for ( i = 0; gameDirStart[i] != '/' && gameDirStart[i]; i++ )
 		gamedir[i] = gameDirStart[i];

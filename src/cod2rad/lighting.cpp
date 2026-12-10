@@ -15,14 +15,19 @@ extern "C" {
 #include "../common/bspfile.h"
 }
 
+struct LightmapDef
+{
+	LightingSample samples[LMAP_HEIGHT_MIN][LMAP_WIDTH_MIN];
+};
 
+#line 19
 struct LightingGlobals
 {
 	void (*usefulSampleCallback)( LightingSample *sample, int thread );
 	void (*wholeLightmapCallback)( LightingSample *samples, int lightmap, int thread );
 	int numPointLightsPlusTwo;
 	int lmapCount;
-	LightingSample *lmapDefs;
+	LightmapDef *lmapDefs;
 	int totalSampleCount;
 	int usefulSampleCount;
 	LightingSampleVars *sampleVars;
@@ -60,7 +65,7 @@ InitLightingSamples
 void InitLightingSamples( void )
 {
 	assertWithInt( lightingGlob.lmapCount >= 0, lightingGlob.lmapCount );
-	lightingGlob.lmapDefs = (LightingSample *)new byte[sizeof( LightingSample ) * LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * lightingGlob.lmapCount];
+	lightingGlob.lmapDefs = new LightmapDef[lightingGlob.lmapCount];
 	if ( !lightingGlob.lmapDefs )
 		ErrorMsg( "Couldn't allocate %g MB for lightmap data in %i lightmaps\n", lightingGlob.lmapCount * ( sizeof( LightingSample ) * LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY / ( 1024.0f * 1024.0f ) ), lightingGlob.lmapCount );
 	memset( lightingGlob.lmapDefs, 0, sizeof( LightingSample ) * LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * lightingGlob.lmapCount );
@@ -85,7 +90,7 @@ void GetLightingSample( int lmapIndex, float sScaledByMin, float tScaledByMin, L
 #line 76
 	assertWithFloat( s >= 0 && s < LMAP_WIDTH_MIN, sScaledByMin );
 	assertWithFloat( t >= 0 && t < LMAP_HEIGHT_MIN, tScaledByMin );
-	*sample = &lightingGlob.lmapDefs[( lmapIndex * LMAP_HEIGHT_MIN + t ) * LMAP_WIDTH_MIN + s];
+	*sample = &lightingGlob.lmapDefs[lmapIndex].samples[t][s];
 }
 
 #line 79
@@ -108,7 +113,7 @@ void GetLightingSubSample( int lmapIndex, float sScaledByMax, float tScaledByMax
 	assertWithFloat( t >= 0 && t < LMAP_HEIGHT_MAX, tScaledByMax );
 	subSample->x = s & 1;
 	subSample->y = t & 1;
-	subSample->sample = &lightingGlob.lmapDefs[( lmapIndex * LMAP_HEIGHT_MIN + t / 2 ) * LMAP_WIDTH_MIN + s / 2];
+	subSample->sample = &lightingGlob.lmapDefs[lmapIndex].samples[t / 2][s / 2];
 }
 
 /*
@@ -118,8 +123,11 @@ PerUsefulLightingSampleCallbackWrapper
 */
 static void PerUsefulLightingSampleCallbackWrapper( int index, int thread )
 {
-	if ( lightingGlob.lmapDefs[index].areaX2 != 0.0f )
-		lightingGlob.usefulSampleCallback( &lightingGlob.lmapDefs[index], thread );
+	LightingSample *sample;
+
+	sample = &((LightingSample *)lightingGlob.lmapDefs)[index];
+	if ( sample->areaX2 != 0.0f )
+		lightingGlob.usefulSampleCallback( sample, thread );
 }
 
 /*
@@ -129,7 +137,7 @@ PerLightmapCallbackWrapper
 */
 static void PerLightmapCallbackWrapper( int index, int thread )
 {
-	lightingGlob.wholeLightmapCallback( &lightingGlob.lmapDefs[index * LMAP_WIDTH_MIN * LMAP_HEIGHT_MIN], index, thread );
+	lightingGlob.wholeLightmapCallback( lightingGlob.lmapDefs[index].samples[0], index, thread );
 }
 
 /*
@@ -194,7 +202,7 @@ void LightingSampleAreasFinished( void )
 	ForEachUsefulLightingSample( CountUsefulSamples, 1 );
 
 	assertMsg( lightingGlob.usefulSampleCount <= lightingGlob.totalSampleCount, va( "%i %i", lightingGlob.usefulSampleCount, lightingGlob.totalSampleCount ) );
-	lightingGlob.sampleVars = (LightingSampleVars *)new byte[sizeof( LightingSampleVars ) * lightingGlob.usefulSampleCount];
+	lightingGlob.sampleVars = new LightingSampleVars[lightingGlob.usefulSampleCount];
 	bytes = sizeof( LightingSampleVars ) * lightingGlob.usefulSampleCount;
 	if ( !lightingGlob.sampleVars )
 		ErrorMsg( "Couldn't allocate %.2g MB for %i useful lighting samples", bytes / ( 1024.0f * 1024.0f ), lightingGlob.usefulSampleCount );
@@ -292,30 +300,26 @@ StoreLightBytes
 */
 static void StoreLightBytes( const byte *colorBytes, const float visibility[2][2], int lightmap, int s, int t )
 {
-	byte *colors;
-	byte *primary;
+	byte *dest;
+	int plane;
 	int y;
 	int x;
 
-	colors = &lightBytes[( ( lightmap * 2048 + t ) * LMAP_WIDTH_SECONDARY + s ) * 4];
-	colors[0] = colorBytes[0];
-	colors[1] = colorBytes[1];
-	colors[2] = colorBytes[2];
-	colors[3] = colorBytes[3];
-	colors[LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4 + 0] = colorBytes[4];
-	colors[LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4 + 1] = colorBytes[5];
-	colors[LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4 + 2] = colorBytes[6];
-	colors[LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4 + 3] = colorBytes[7];
-	colors[LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4 * 2 + 0] = colorBytes[8];
-	colors[LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4 * 2 + 1] = colorBytes[9];
-	colors[LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4 * 2 + 2] = colorBytes[10];
-	colors[LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4 * 2 + 3] = colorBytes[11];
-	primary = &lightBytes[( ( lightmap * 2048 + t ) * LMAP_WIDTH_PRIMARY + s ) * 2 + LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4 * 3];
+	dest = &lightBytes[( ( lightmap * 2048 + t ) * LMAP_WIDTH_SECONDARY + s ) * 4];
+	for ( plane = 0; plane < 3; plane++ )
+	{
+		dest[0] = colorBytes[plane * 4 + 0];
+		dest[1] = colorBytes[plane * 4 + 1];
+		dest[2] = colorBytes[plane * 4 + 2];
+		dest[3] = colorBytes[plane * 4 + 3];
+		dest += LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4;
+	}
+	dest = &lightBytes[( ( lightmap * 2048 + t ) * LMAP_WIDTH_PRIMARY + s ) * 2 + LMAP_WIDTH_SECONDARY * LMAP_HEIGHT_SECONDARY * 4 * 3];
 	for ( y = 0; y < 2; y++ )
 	{
 		for ( x = 0; x < 2; x++ )
-			*primary++ = EncodeFloatInByte( visibility[y][x] );
-		primary += LMAP_WIDTH_PRIMARY - 2;
+			*dest++ = EncodeFloatInByte( visibility[y][x] );
+		dest += LMAP_WIDTH_PRIMARY - 2;
 	}
 }
 
@@ -328,7 +332,7 @@ AdjustLightingContrast
 void AdjustLightingContrast( int sampleCount, int baseIndex, const float (*srcSamples)[3], float (*dstColors)[3] )
 {
 	float intensity[16];
-	static const float lumaWeights[3] = { 0.299f, 0.587f, 0.114f };
+
 	float minimum;
 	float maximum;
 	int sampleIndex;
@@ -347,7 +351,7 @@ void AdjustLightingContrast( int sampleCount, int baseIndex, const float (*srcSa
 	for ( sampleIndex = 0; sampleIndex < sampleCount; sampleIndex++ )
 	{
 		Vec3Add( options.ambientColor, srcSamples[sampleIndex], dstColors[sampleIndex] );
-		intensity[sampleIndex] = Vec3Dot( dstColors[sampleIndex], lumaWeights );
+		intensity[sampleIndex] = Vec3Dot( dstColors[sampleIndex], lightmapLuminanceWeights );
 		if ( minimum > intensity[sampleIndex] )
 			minimum = intensity[sampleIndex];
 		if ( maximum < intensity[sampleIndex] )
@@ -363,7 +367,7 @@ void AdjustLightingContrast( int sampleCount, int baseIndex, const float (*srcSa
 	sanityCheckMsg( contrast >= 0.0f, va( "%g: %g <= %g", contrast, minimum, maximum ) );
 	if ( contrast == 0.0f || contrast >= 0.5f )
 		return;
-	scale = pow( contrast + contrast, -options.contrastGain );
+	scale = pow( 2.0f * contrast, -options.contrastGain );
 	for ( sampleIndex = 0; sampleIndex < sampleCount; sampleIndex++ )
 	{
 		value = ( intensity[sampleIndex] - pivot ) * scale + pivot;
@@ -408,7 +412,7 @@ void BuildFinalLightmapSample( int lightmap, int s, int t )
 	int plane;
 	int i;
 
-	sample = &lightingGlob.lmapDefs[( lightmap * LMAP_HEIGHT_MIN + t ) * LMAP_WIDTH_MIN + s];
+	sample = &lightingGlob.lmapDefs[lightmap].samples[t][s];
 	if ( sample->areaX2 > 0.0f )
 	{
 		assert( sample->vars );
@@ -468,7 +472,7 @@ static void InitBleedingSamples( void )
 	LightingSample *sample;
 
 	bytes = sizeof( LightingSampleVars ) * ( lightingGlob.totalSampleCount - lightingGlob.usefulSampleCount );
-	antiBleedVars = (LightingSampleVars *)new byte[bytes];
+	antiBleedVars = new LightingSampleVars[lightingGlob.totalSampleCount - lightingGlob.usefulSampleCount];
 	if ( !antiBleedVars )
 		ErrorMsg( "Couldn't allocate %i bytes to fix lightmap bleeding", bytes );
 	memset( antiBleedVars, 0, bytes );
@@ -479,7 +483,7 @@ static void InitBleedingSamples( void )
 		{
 			for ( s = 0; s < LMAP_WIDTH_MIN; s++ )
 			{
-				sample = &lightingGlob.lmapDefs[( lightmap * LMAP_HEIGHT_MIN + t ) * LMAP_WIDTH_MIN + s];
+				sample = &lightingGlob.lmapDefs[lightmap].samples[t][s];
 				if ( !sample->vars )
 				{
 					assert( antiBleedIndex < lightingGlob.totalSampleCount - lightingGlob.usefulSampleCount );

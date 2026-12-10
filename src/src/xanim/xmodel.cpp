@@ -9,6 +9,10 @@ Call of Duty 2 (2005) - xmodel management (xanim/xmodel), as linked into cod2rad
 #include "xmodel.h"
 #include "../qcommon/cm_tracebox.h"
 int marker_xmodel;
+/* Replacement model of the game's xmodel code; unused in this tool. The name is a guess
+   (the game's xmodel code has ReplaceXModel and "Could not load replacement model"). */
+XModel *g_replacementModel;
+#line 12
 
 /*
 Dead-code reconstruction (not original source).
@@ -149,13 +153,13 @@ int XModelGetBoneIndex( const XModel *model, unsigned int name )
 	const unsigned short *boneNames;
 	int boneIndex;
 
-	numBones = model->parts->numBones;
 	boneNames = model->parts->hierarchy->names;
+	numBones = model->parts->numBones;
 	assert( numBones < DOBJ_MAX_PARTS );
 	for ( boneIndex = numBones - 1; boneIndex >= 0; boneIndex-- )
 	{
 		if ( name == boneNames[boneIndex] )
-			return boneIndex;
+			break;
 	}
 	return boneIndex;
 }
